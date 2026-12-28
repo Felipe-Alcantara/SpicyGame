@@ -9,7 +9,7 @@
 
 ## 📊 ESTADO ATUAL (RESUMO VIVO)
 
-Última atualização: [2026-10-26]
+Última atualização: [2026-12-28]
 
 - **Fase**: v0.2.1 — auditoria geral concluída em duas passadas (14/09 e 27/09);
   parecer completo em [`AUDITORIA.md`](AUDITORIA.md). Site no ar igual ao `main`.
@@ -1045,3 +1045,40 @@ as cartas próprias e o backup do usuário.
   eles cobrem os botões do fim da gaveta, como "Copiar" logo depois de "Baixar".
   Já era assim; só ficou mais visível com dois botões de exportar.
 - Sem teste em aparelho físico (task de Mobile continua aberta).
+
+## [2026-12-28] Palavra de segurança antes da primeira carta de BDSM ou Kink
+
+### Contexto
+
+A revisão editorial de 02/10 deixou para task própria pôr a palavra de segurança
+antes das cartas de BDSM. Até aqui só existia a carta `d63`, solta no sorteio do
+Desafio: podia sair depois das outras ou nem sair.
+
+### Decisões
+
+- **Aviso no lugar da carta, não a `d63` reposicionada.** Vale nos quatro modos,
+  funciona com BDSM desligado e Kink ligado, e não mexe no sorteio. A `d63`
+  continua no baralho de Desafio.
+- **Uma vez por partida**: volta ao recarregar a página ou resetar, não ao
+  embaralhar.
+- **A palavra é "vermelho"**, escolha do agente (o projeto não definia nenhuma),
+  em `SAFEWORD` de `src/data/taxonomy.ts`. O aviso convida a combinar outra.
+- **O aviso não gasta carta**: seguir revela a carta que esperava, e trocar de
+  modo com ele na tela não dá a carta como vista.
+
+### O que mudou
+
+`SAFEWORD` e `SAFEWORD_CATEGORIES` na taxonomia, `safewordPending` em
+`useGameSession`, o aviso no `CardStage` (com `role="alert"`), dois testes novos
+(regra no hook, tela no `CardStage.test.tsx`) e o README.
+
+### Validação
+
+Só pelo CI do PR #1: lint, typecheck, 122 testes e build passaram. A etapa que
+compara `docs/` com o build falhou, porque `docs/` não foi regerado junto.
+
+### Limitações
+
+- **Não visto em navegador nem em aparelho**, e os testes novos não foram vistos
+  falhando antes da mudança. O anúncio do leitor de tela também não foi testado.
+- O site só mostra o aviso depois de `npm run build` com `docs/` commitado.
