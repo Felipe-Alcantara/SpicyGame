@@ -16,6 +16,7 @@ import {
   Level,
   LEVELS,
   Mode,
+  SAFEWORD_CATEGORIES,
   levelRank,
 } from "../data/taxonomy";
 import { ALL_BASE_CARDS } from "../data/cards";
@@ -97,6 +98,7 @@ export function useGameSession() {
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [decks, setDecks] = useState<Decks>({});
+  const [safewordShown, setSafewordShown] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const level: Level = LEVELS[levelIndex] ?? "spicy";
@@ -149,9 +151,15 @@ export function useGameSession() {
   const { cards: deck, cursor } = decks[currentMode] ?? EMPTY_DECK;
   const currentCard: CardItem | undefined = deck[cursor];
 
+  /** A primeira carta de BDSM ou Kink da partida espera o aviso da palavra de segurança. */
+  const safewordPending =
+    !safewordShown && (currentCard?.cats.some((k) => SAFEWORD_CATEGORIES.includes(k)) ?? false);
+
   const nextCard = useCallback(() => {
-    setDecks((all) => patchDeck(all, currentMode, advance));
-  }, [currentMode]);
+    // com o aviso na tela, seguir mostra a carta que esperava em vez de pular para outra
+    if (safewordPending) setSafewordShown(true);
+    else setDecks((all) => patchDeck(all, currentMode, advance));
+  }, [currentMode, safewordPending]);
 
   const previousCard = useCallback(() => {
     setDecks((all) =>
@@ -167,10 +175,11 @@ export function useGameSession() {
   const switchMode = useCallback(
     (mode: Mode) => {
       if (mode === currentMode) return;
-      setDecks((all) => patchDeck(all, currentMode, advance));
+      // a carta atrás do aviso ainda não foi vista: ela espera a volta ao modo
+      if (!safewordPending) setDecks((all) => patchDeck(all, currentMode, advance));
       setCurrentMode(mode);
     },
-    [currentMode]
+    [currentMode, safewordPending]
   );
 
   // ---------- Jogadores e placar ----------
@@ -291,6 +300,7 @@ export function useGameSession() {
     setCustomCards([]);
     setHiddenIds([]);
     setScores({});
+    setSafewordShown(false);
   }, []);
 
   return {
@@ -306,6 +316,7 @@ export function useGameSession() {
     deck,
     cursor,
     currentCard,
+    safewordPending,
     poolSize: pool.length,
     allCards,
     // ações

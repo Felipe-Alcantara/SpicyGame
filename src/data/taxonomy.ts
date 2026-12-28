@@ -77,6 +77,12 @@ export const LIMIT_CATEGORIES: Category[] = ["sexual", "kink", "bdsm", "esex"];
  */
 export const TOPIC_CATEGORIES: Category[] = CATEGORIES.filter((c) => !LIMIT_CATEGORIES.includes(c));
 
+/** Categorias cuja primeira carta da partida só aparece depois da palavra de segurança. */
+export const SAFEWORD_CATEGORIES: Category[] = ["bdsm", "kink"];
+
+/** Palavra de segurança que o jogo sugere: para trocar, basta mudar aqui. */
+export const SAFEWORD = "vermelho";
+
 export const MODE_LABELS: Record<Mode, string> = {
   never: "Eu Nunca",
   most: "Mais Provável",

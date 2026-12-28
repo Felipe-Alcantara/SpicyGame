@@ -108,6 +108,7 @@ export function SpicyGame() {
             players={game.players}
             position={game.cursor}
             total={game.deck.length}
+            safewordPending={game.safewordPending}
             onNext={game.nextCard}
             onPrevious={game.previousCard}
             onReshuffle={game.reshuffle}

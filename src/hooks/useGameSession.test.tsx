@@ -503,6 +503,43 @@ describe("useGameSession — baralho por modo", () => {
     expect(session.get().currentCard?.id).not.toBe(ultima);
   });
 
+  it("mostra a palavra de segurança antes da primeira carta de BDSM ou Kink, uma vez por partida e sem pular carta", () => {
+    const session = startSession();
+    const soKinkEBdsm = () =>
+      session.update(() => {
+        const current = session.get();
+        current.setCurrentMode("dare");
+        current.setLevelIndex(LEVELS.length - 1);
+        current.setAllCategories(false);
+        current.toggleCategory("kink", true);
+        current.toggleCategory("bdsm", true);
+      });
+    expect(session.get().safewordPending).toBe(false);
+
+    soKinkEBdsm();
+    const primeira = session.get().currentCard?.id;
+    expect(primeira).toBeDefined();
+    expect(session.get().safewordPending).toBe(true);
+
+    // sair do modo com o aviso na tela não gasta a carta que ninguém viu
+    irParaModo(session, "never");
+    irParaModo(session, "dare");
+    expect(session.get().currentCard?.id).toBe(primeira);
+    expect(session.get().safewordPending).toBe(true);
+
+    proxima(session);
+    expect(session.get().currentCard?.id).toBe(primeira);
+    expect(session.get().safewordPending).toBe(false);
+
+    proxima(session);
+    expect(session.get().cursor).toBe(1);
+    expect(session.get().safewordPending).toBe(false);
+
+    session.update(() => session.get().resetAll());
+    soKinkEBdsm();
+    expect(session.get().safewordPending).toBe(true);
+  });
+
   it("editar o texto de uma carta própria atualiza a carta que já está no baralho", () => {
     const session = startSession();
     session.update(() =>
