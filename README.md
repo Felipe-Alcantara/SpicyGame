@@ -19,6 +19,10 @@ aparelho.
   um modo dá a carta da tela como vista; ao voltar, o baralho segue da próxima.
   Mudar filtros ou cartas não reembaralha: as já vistas ficam e as novas entram
   entre as que faltam.
+- **Palavra de segurança**: antes da primeira carta de BDSM ou Kink da partida, em
+  qualquer modo, o jogo mostra a palavra ("vermelho", em `SAFEWORD` de
+  `src/data/taxonomy.ts`) e só abre a carta depois do "Combinado". O aviso volta
+  ao recarregar a página ou resetar a partida.
 - **Placar de goles** por jogador.
 - **Cartas suas**: criar, editar, excluir (com confirmação), duplicar as do
   baralho base e ocultar as que não têm a ver com vocês.

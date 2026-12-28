@@ -9,6 +9,7 @@ import {
   Mode,
   MODE_DESCRIPTIONS,
   MODE_LABELS,
+  SAFEWORD,
 } from "../../data/taxonomy";
 import { replacePlaceholders } from "../../lib/placeholders";
 import { cn } from "../../lib/cn";
@@ -28,6 +29,7 @@ export function CardStage({
   players,
   position,
   total,
+  safewordPending,
   onNext,
   onPrevious,
   onReshuffle,
@@ -37,6 +39,8 @@ export function CardStage({
   players: string[];
   position: number;
   total: number;
+  /** Mostra a palavra de segurança no lugar da carta; `onNext` revela a carta. */
+  safewordPending: boolean;
   onNext: () => void;
   onPrevious: () => void;
   onReshuffle: () => void;
@@ -73,7 +77,7 @@ export function CardStage({
     <section aria-label="Carta atual">
       <AnimatePresence mode="wait">
         <motion.article
-          key={card ? `${card.id}-${position}` : "empty"}
+          key={safewordPending ? "safeword" : card ? `${card.id}-${position}` : "empty"}
           initial={{ opacity: 0, y: 24, rotate: -1.5, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
           exit={{ opacity: 0, y: -24, scale: 0.97 }}
@@ -102,18 +106,23 @@ export function CardStage({
           </header>
 
           <p
+            role={safewordPending ? "alert" : undefined}
             className={cn(
               "my-6 text-balance text-2xl font-semibold leading-snug sm:text-3xl",
               !card && "text-lg font-normal text-rose-100/60"
             )}
           >
-            {card
-              ? text
-              : "Nenhuma carta atende aos filtros atuais. Ajuste o nível, as categorias ou as cartas ocultas no painel de ajustes."}
+            {safewordPending
+              ? `Antes da primeira carta de BDSM ou Kink: a palavra de segurança é “${SAFEWORD}”. Quem disser, tudo para na hora. Se preferirem outra, combinem agora.`
+              : card
+                ? text
+                : "Nenhuma carta atende aos filtros atuais. Ajuste o nível, as categorias ou as cartas ocultas no painel de ajustes."}
           </p>
 
           <footer className="space-y-3">
-            <p className="text-xs text-rose-100/60">{MODE_DESCRIPTIONS[mode]}</p>
+            {!safewordPending && (
+              <p className="text-xs text-rose-100/60">{MODE_DESCRIPTIONS[mode]}</p>
+            )}
             <div className="flex flex-wrap items-center gap-1.5">
               {card?.cats.map((c) => (
                 <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>
@@ -135,7 +144,7 @@ export function CardStage({
           <Shuffle size={16} /> Embaralhar
         </Button>
         <Button size="lg" onClick={onNext} className="ml-auto flex-1 sm:flex-none">
-          Próxima carta
+          {safewordPending ? "Combinado" : "Próxima carta"}
         </Button>
       </div>
       <p className="mt-2 text-center text-[11px] text-rose-100/60">
