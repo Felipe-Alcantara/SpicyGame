@@ -14,6 +14,9 @@ export const STORAGE_KEY = "spicy-game-state-v2";
 /** Chave da versão anterior, migrada automaticamente na primeira carga. */
 const LEGACY_STORAGE_KEY = "couple-night-state-v1";
 
+/** Confirmação do aviso 18+. Se o teor do aviso mudar, uma versão nova da chave volta a pedir. */
+const AGE_KEY = "spicy-game-age-confirmed-v1";
+
 /**
  * O que fica salvo entre visitas. As categorias ficam de fora de propósito:
  * os limites ("hoje sem BDSM") valem só para a visita (decisão de 08/10/2026).
@@ -49,11 +52,25 @@ export function saveState(state: PersistedState): void {
   }
 }
 
-/** Apaga tudo que o jogo salvou neste navegador. */
+export function hasConfirmedAge(): boolean {
+  return safeGet(AGE_KEY) === "true";
+}
+
+/** Sem storage, a confirmação vale só até recarregar a página. */
+export function confirmAge(): void {
+  try {
+    localStorage.setItem(AGE_KEY, "true");
+  } catch {
+    /* modo anônimo ou cota cheia: o aviso volta na próxima visita */
+  }
+}
+
+/** Apaga tudo que o jogo salvou neste navegador, inclusive a confirmação do aviso 18+. */
 export function clearState(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(LEGACY_STORAGE_KEY);
+    localStorage.removeItem(AGE_KEY);
   } catch {
     /* nada a fazer */
   }

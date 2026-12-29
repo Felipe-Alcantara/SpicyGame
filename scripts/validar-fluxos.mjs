@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Percorre o build (`docs/`) num Chrome de verdade, com cliques por coordenada, e
- * confere o que a suíte não vê porque depende de layout, CSS e navegador: abrir com
- * uma carta salva malformada, excluir com confirmação, baixar, copiar com a permissão
- * negada, importar (inválido, arquivo escolhido, somar e substituir), o modal de
- * importar em tela baixa e as linhas da Biblioteca.
+ * confere o que a suíte não vê porque depende de layout, CSS e navegador: o
+ * aviso 18+ da primeira visita, abrir com uma carta salva malformada, excluir com
+ * confirmação, baixar, copiar com a permissão negada, importar (inválido, arquivo
+ * escolhido, somar e substituir), o modal de importar em tela baixa, as linhas da
+ * Biblioteca e resetar.
  *
  * Uso (rode `npm run build` antes):
  *   node scripts/validar-fluxos.mjs                      sai com código 1 na primeira falha
@@ -20,7 +21,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as pausar } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { acharChrome, servir } from "./medir-acessibilidade.mjs";
+import { acharChrome, CONFIRMAR_IDADE, servir } from "./medir-acessibilidade.mjs";
 
 const ESPERA_MS = 10_000;
 const CHAVE = "spicy-game-state-v2";
@@ -165,12 +166,12 @@ async function abrirPagina(enviar, { origem, temporaria, capturas }) {
     return result.value;
   };
 
-  /** Cada abertura recomeça da partida de teste. */
-  const abrir = async (largura, altura) => {
+  /** Cada abertura recomeça da partida de teste e espera o botão que prova qual tela abriu. */
+  const abrir = async (largura, altura, espera = "Segredo") => {
     console.log(`\n${largura}×${altura}`);
     await cdp("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: 1, mobile: largura < 1024 });
     await cdp("Page.navigate", { url: origem });
-    await ate("o jogo abrir (docs/ existe? rode `npm run build`)", () => avaliar(`!!${botao("Segredo")}`));
+    await ate(`a tela com o botão "${espera}" abrir (docs/ existe? rode \`npm run build\`)`, () => avaliar(`!!${botao(espera)}`));
   };
 
   /** Onde fica o centro do botão e o que receberia um toque ali. */
@@ -260,6 +261,32 @@ async function abrirPagina(enviar, { origem, temporaria, capturas }) {
 }
 
 // ---------- Percursos ----------
+
+/** O perfil do Chrome é novo: esta é a primeira visita. No fim, o jogo já pode abrir direto. */
+async function avisoDeIdade(pagina) {
+  const semCarta = async (quando) =>
+    conferir(`${quando}: nenhuma carta na página`, await pagina.avaliar(`!document.querySelector('[aria-label="Carta atual"], [aria-label="Buscar carta"]')`));
+  for (const [largura, altura, tela] of [[1280, 900, "desktop"], [390, 844, "celular"]]) {
+    await pagina.abrir(largura, altura, CONFIRMAR_IDADE);
+    await semCarta(`aviso 18+ no ${tela}`);
+    await pagina.capturar(`aviso-18-${tela}`);
+  }
+  conferir("o foco começa no título do aviso", await pagina.avaliar(`document.activeElement.tagName === "H1"`));
+  await pagina.clicar("Sair");
+  await ate("a despedida aparecer", () => pagina.avaliar(`!!${botao("Voltar ao aviso")}`));
+  await semCarta("depois de sair");
+  await pagina.clicar("Voltar ao aviso");
+  await pagina.clicar(CONFIRMAR_IDADE);
+  await ate("o jogo abrir depois da confirmação", () => pagina.avaliar(`!!${botao("Segredo")}`));
+}
+
+async function resetar(pagina) {
+  await pagina.clicar("Resetar tudo");
+  await pagina.clicar("Apagar mesmo assim");
+  await ate("o aviso 18+ voltar", () => pagina.avaliar(`!!${botao(CONFIRMAR_IDADE)}`));
+  await pagina.abrir(1280, 900, CONFIRMAR_IDADE);
+  conferir("resetar tudo volta a pedir a confirmação, também ao recarregar", true);
+}
 
 async function estadoMalformado(pagina) {
   await ate("o salvo ficar só com as duas cartas válidas", async () => (await pagina.partida()).customCards.length === 2);
@@ -432,13 +459,16 @@ async function principal(args) {
       // negar também protege a área de transferência de quem roda o comando
       await enviar("Browser.setPermission", { permission: { name: "clipboard-write" }, setting: "denied", origin: origem });
 
+      await avisoDeIdade(pagina);
       await pagina.abrir(390, 844);
+      conferir("recarregar depois de confirmar não pede de novo", true);
       await estadoMalformado(pagina);
       await biblioteca(pagina);
       await importar(pagina, await exportar(pagina));
       await telasBaixas(pagina);
       await pagina.abrir(1280, 900);
       await linhasDaBiblioteca(pagina, "desktop");
+      await resetar(pagina);
       conferir("nenhum erro no console", errosDaPagina.length === 0, errosDaPagina);
     } finally {
       await fechar();

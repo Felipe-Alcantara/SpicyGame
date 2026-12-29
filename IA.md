@@ -17,8 +17,8 @@
   nativo fora; continuar público com aviso 18+ na primeira visita; seguir 100%
   local, sem conta nem servidor.
 - **Em andamento**: nada neste repositório.
-- **Próximo passo sugerido**: o aviso 18+ (os dois P1 da auditoria — limites no
-  filtro e baralho por modo — já foram resolvidos).
+- **Próximo passo sugerido**: o dono decidir se o site leva `noindex` (ver a entrada
+  do aviso 18+). Os P1 da auditoria já foram resolvidos.
 - **Risco aberto**: revisão editorial das cartas pendente com o casal, com task
   aberta.
 
@@ -1329,3 +1329,33 @@ Testes para carta sem `cats`, modo inválido e nível fora da faixa; e a partida
 
 - A carta descartada some do salvo na gravação seguinte, sem aviso na tela.
 - Se o JSON inteiro estiver ilegível, o jogo recomeça do padrão, como antes.
+
+## [2026-12-29] Aviso 18+ na primeira visita
+
+### Contexto
+
+Decisão do dono de 27/09: o site continua público, com um aviso na entrada. Até aqui, quem
+abria o link caía direto numa carta.
+
+### Decisões
+
+- **O aviso fica no lugar do jogo, não por cima dele** (`AgeGate`, escolhido em `App.tsx`):
+  sem confirmação, `SpicyGame` nem monta e nenhuma carta chega ao DOM. Por isso não usa o
+  `Modal`, que também fecha no Esc e no clique fora.
+- **Sair mostra uma despedida na própria página**, com volta ao aviso. O navegador não deixa
+  fechar uma aba que a pessoa abriu, e mandar para outro site contrariaria o "100% local".
+- **Chave própria, `spicy-game-age-confirmed-v1`**, fora do estado da partida: não vai no
+  export, e importar um arquivo não confirma por ninguém. `clearState` a apaga, então
+  "Resetar tudo" volta ao aviso na hora.
+- **É aviso, não controle de acesso**: o texto das cartas segue no bundle público.
+- **Quem já jogava vê o aviso uma vez.**
+
+### Em aberto
+
+- `noindex` para o site sair dos buscadores é escolha de produto e não foi decidido nem feito.
+
+### Validação
+
+Três testes em `App.test.tsx`; no `npm run validar`, a primeira visita no desktop e no
+celular, sair, voltar, confirmar, recarregar e resetar. A medição de acessibilidade passou a
+medir o aviso, mas é local e não rodou sobre este build.

@@ -20,6 +20,8 @@ aparelho.
   Mudar filtros ou cartas não reembaralha: as já vistas ficam e as novas entram
   entre as que faltam. Carta vista que sai do filtro e volta continua vista, e
   "Embaralhar" não abre com a carta que estava na tela.
+- **Aviso 18+**: na primeira visita, antes de qualquer carta. A confirmação fica
+  salva no navegador, e "Resetar tudo" volta a pedi-la.
 - **Palavra de segurança**: antes da primeira carta de BDSM ou Kink da partida, em
   qualquer modo, o jogo mostra a palavra ("vermelho", em `SAFEWORD` de
   `src/data/taxonomy.ts`) e só abre a carta depois do "Combinado". O aviso volta
@@ -151,8 +153,8 @@ workflow vermelho, mas não trava push nem PR.
 
 `npm run acessibilidade` abre o build (`docs/`) num Chrome headless, no celular
 (390×844, `pointer: coarse`) e no desktop (1280×900), e mede o tamanho de cada
-alvo de toque e o contraste de cada texto — na tela inicial, no modal do
-Segredo e na gaveta de Ajustes. Termina com erro se algum alvo ficar abaixo de
+alvo de toque e o contraste de cada texto — no aviso 18+, na tela inicial, no
+modal do Segredo e na gaveta de Ajustes. Termina com erro se algum alvo ficar abaixo de
 24 px (WCAG 2.5.8, AA) ou algum texto abaixo do AA (4,5:1; 3:1 se grande);
 `--detalhes` lista cada alvo abaixo de 44 px e cada texto reprovado, `--json`
 devolve tudo. Rode `npm run build` antes. `CHROME_PATH` aponta para outro
@@ -166,9 +168,9 @@ topo de `scripts/acessibilidade.mjs`.
 ### Validação de fluxos no navegador
 
 `npm run validar` abre o build (`docs/`) num Chrome headless e percorre, com cliques
-por coordenada, o que a suíte não vê: excluir com confirmação, baixar, copiar com a
-permissão negada, importar (inválido, arquivo escolhido, somar e substituir) e o
-modal de importar em 360×560 e 740×360. A partida de teste traz uma carta malformada,
+por coordenada, o que a suíte não vê: o aviso 18+ da primeira visita, excluir com
+confirmação, baixar, copiar com a permissão negada, importar (inválido, arquivo
+escolhido, somar e substituir), o modal de importar em 360×560 e 740×360 e o reset. A partida de teste traz uma carta malformada,
 para provar que o jogo abre mesmo assim. Também mede as linhas da Biblioteca, no celular
 e no desktop, e os alvos de 44 px da gaveta. Termina com erro na primeira falha,
 inclusive se o Chrome não estiver instalado. `-- --capturas <pasta>` salva imagens das
@@ -239,7 +241,11 @@ nível, para o arquivo continuar agrupado.
 
 ## Aviso
 
-Conteúdo adulto, escrito para duas pessoas que já se conhecem e estão de acordo.
+Conteúdo adulto, para maiores de 18 anos, escrito para duas pessoas que já se
+conhecem e estão de acordo. O jogo diz isso na primeira visita, antes de qualquer
+carta. É um aviso, não uma proteção: o site é público e o texto das cartas pode ser
+lido no código da página sem confirmar nada.
+
 Regra da casa: qualquer um pode passar a vez a qualquer momento — vira o copo e
 segue o jogo.
 

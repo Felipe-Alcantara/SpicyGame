@@ -32,7 +32,7 @@ const CHAVE_NUCLEAR_ANTIGA = "spicy-game-nuclear-unlocked";
  * Toda a lógica mora em `useGameSession`; aqui só existe composição e o que é
  * puramente de apresentação (painel lateral virar gaveta no celular).
  */
-export function SpicyGame() {
+export function SpicyGame({ onReset }: { onReset: () => void }) {
   const game = useGameSession();
   const notify = useToast();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -85,7 +85,10 @@ export function SpicyGame() {
         onExport={game.exportState}
         onImport={game.importState}
         onMergeCards={game.importCards}
-        onReset={game.resetAll}
+        onReset={() => {
+          game.resetAll();
+          onReset();
+        }}
         customCardCount={game.customCards.length}
       />
     </div>
