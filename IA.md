@@ -1109,3 +1109,27 @@ e o Windows falhou em `npm test`, com `aplicar-revisao-cartas.test.mjs` e
 - Clone do Windows anterior à regra continua com CRLF no disco: clonar de novo.
 - A falha do build com CRLF não foi reproduzida no CI, porque o job parou antes,
   nos testes; ela foi medida em 26/10 e vista de novo em 28/12.
+
+## [2026-12-29] Mutação semanal no GitHub e `Quality` conferido no Ubuntu 26
+
+### Contexto
+
+Duas pendências de CI de 26/10: a mutação só rodava quando alguém lembrava, e o
+rótulo `ubuntu-latest` ia passar para o Ubuntu 26 sem commit nenhum daqui.
+
+### Decisões
+
+- **Mutação agendada, uma vez por semana** (`.github/workflows/mutacao.yml`, com
+  disparo manual), a opção recomendada na task. A cada push dobraria o tempo do
+  `Quality` e deixaria o `main` vermelho quando a lista envelhecesse; só local
+  depende de lembrar. Para desfazer, basta apagar o arquivo.
+- **`ubuntu-latest` fica como está.** A migração já chegou: o run `52449884851`
+  (29/12) rodou em `ubuntu-26.04` e passou em todos os passos, então não há por
+  que fixar o 24.04.
+
+### Limitações
+
+- O aviso pode chegar até uma semana depois da regressão, e alguém precisa olhar.
+- O GitHub desliga o agendamento de repositório público parado há 60 dias; religar
+  é um clique na aba Actions.
+- A medição de acessibilidade (`npm run acessibilidade`) continua só local.

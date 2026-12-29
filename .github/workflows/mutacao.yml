@@ -1,0 +1,32 @@
+name: Mutation
+
+# Fora do Quality de propósito: acusa regra sem proteção sem travar push nem PR.
+on:
+  schedule:
+    - cron: "17 9 * * 1" # segunda, 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutation test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --fund=false
+
+      - name: Mutation
+        run: npm run mutacao

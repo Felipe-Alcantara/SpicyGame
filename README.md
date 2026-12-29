@@ -136,6 +136,10 @@ fica em `scripts/mutacoes.mjs`, com um trecho de uma linha por regra: se o códi
 mudar e o trecho sumir, o `npm test` acusa (`scripts/mutacoes.test.mjs`) e a
 mutação precisa ser atualizada.
 
+O workflow `Mutation` roda a mesma medição toda segunda-feira no GitHub e pode ser
+disparado à mão na aba Actions. Ele fica fora do `Quality`: sobrevivente deixa o
+workflow vermelho, mas não trava push nem PR.
+
 ### Medição de acessibilidade
 
 `npm run acessibilidade` abre o build (`docs/`) num Chrome headless, no celular
