@@ -373,6 +373,9 @@ existir.
   "Só somar cartas", que acrescenta as cartas próprias do arquivo sem apagar as
   de quem recebe — falta, se houver demanda, um arquivo só de cartas (hoje se
   compartilha o backup inteiro e o outro lado só usa as cartas).
+  **Decidido em 29/12/2026:** não criar esse arquivo agora. Reabre com um pedido
+  concreto de compartilhar baralho ou se o jogo for divulgado, e aí com formato novo
+  (`version: 2`, `kind: "cards"`), que só o "Só somar cartas" aceita.
 
 ---
 
