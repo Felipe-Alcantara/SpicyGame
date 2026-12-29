@@ -1212,7 +1212,7 @@ impedia o defeito de voltar.
 ### Limitações
 
 - Só Chrome, com celular emulado: Safari/iOS e aparelho físico continuam sem teste.
-- O percurso não passa pelo desktop, que a rodada de 26/10 cobria.
+- No desktop, o percurso só passa pela Biblioteca.
 
 ## [2026-12-29] O toque atravessa os avisos
 
@@ -1230,3 +1230,19 @@ Limitação de 26/10: o aviso do "Baixar" fica 3,2 s sobre o fim da gaveta, e o 
 
 `npm run validar` leva "Copiar" para baixo do aviso, confere quem recebe o toque e toca
 de verdade. Falhou antes da mudança em Linux e Windows (run `52461374448`).
+
+## [2026-12-29] Chip de categoria único e linha da Biblioteca mais baixa
+
+### Contexto
+
+Dois restos de 26/10: o chip de categoria existia duas vezes, com estilos quase iguais, e
+no celular os botões da Biblioteca desciam para uma linha só deles.
+
+### Decisões
+
+- **`ui/ChipToggle`** nos dois formulários, com o estilo da carta nova (12 px, anel de
+  foco). Na edição o chip era 1 px menor e não tinha anel de foco próprio.
+- **Linha em grade**: texto à esquerda, ações à direita e etiquetas embaixo. Os botões
+  continuam com 44 px; o ganho vem do layout.
+- **Carta própria tem quatro botões, em 2×2**, com as etiquetas ao lado deles: em fila,
+  sobrariam uns 90 px para o texto no celular.

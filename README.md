@@ -163,9 +163,11 @@ topo de `scripts/acessibilidade.mjs`.
 `npm run validar` abre o build (`docs/`) num Chrome headless e percorre, com cliques
 por coordenada, o que a suíte não vê: excluir com confirmação, baixar, copiar com a
 permissão negada, importar (inválido, arquivo escolhido, somar e substituir) e o
-modal de importar em 360×560 e 740×360. Termina com erro na primeira falha, inclusive
-se o Chrome não estiver instalado. `-- --capturas <pasta>` salva imagens das telas; sem
-a flag, nada é gravado. `CHROME_PATH` funciona como na medição de acessibilidade.
+modal de importar em 360×560 e 740×360. Também mede as linhas da Biblioteca, no celular
+e no desktop, e os alvos de 44 px da gaveta. Termina com erro na primeira falha,
+inclusive se o Chrome não estiver instalado. `-- --capturas <pasta>` salva imagens das
+telas; sem a flag, nada é gravado. `CHROME_PATH` funciona como na medição de
+acessibilidade.
 
 O `Quality` roda esse percurso a cada push e PR, em Linux e Windows, e guarda as
 imagens por 7 dias na página da execução.
@@ -188,7 +190,7 @@ src/
   data/cards/          um arquivo de baralho por modo (+ testes)
   lib/                 utilitários puros (sorteio, curingas, storage)
   hooks/               useGameSession (todo o estado da partida), useTimer
-  components/ui/       Button, Card, Field, Badge, Modal, Toast
+  components/ui/       Button, Card, ChipToggle, Field, Badge, Modal, Toast
   components/game/     tela do jogo, carta, abas e painéis
   components/layout/   cabeçalho e fundo animado
 ```
