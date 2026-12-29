@@ -21,11 +21,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Biblioteca — excluir carta própria", () => {
+describe("Biblioteca — excluir e editar carta própria", () => {
   const mine = makeCard("custom-1", "Qual foi a nossa melhor noite?");
   const other = makeCard("custom-2", "Outra carta minha");
 
-  function mountLibrary(onDelete: (id: string) => void) {
+  function mountLibrary(onDelete: (id: string) => void, onEdit = vi.fn()) {
     return mount(
       createElement(CardsManager, {
         allCards: [mine, other],
@@ -33,7 +33,7 @@ describe("Biblioteca — excluir carta própria", () => {
         hiddenIds: [],
         onToggleHidden() {},
         onDuplicate() {},
-        onEdit() {},
+        onEdit,
         onDelete,
       })
     );
@@ -71,5 +71,17 @@ describe("Biblioteca — excluir carta própria", () => {
 
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledWith(other.id);
+  });
+
+  it("os chips do formulário de edição ligam e desligam as categorias da carta", () => {
+    const onEdit = vi.fn();
+    const root = mountLibrary(vi.fn(), onEdit);
+
+    click(root.findAll((n) => n.type === "button" && n.props["aria-label"] === "Editar carta")[0]!);
+    click(button(root, "Romance"));
+    click(button(root, "Carinho"));
+    click(button(root, "Salvar"));
+
+    expect(onEdit).toHaveBeenCalledWith(mine.id, expect.objectContaining({ cats: ["romantic"] }));
   });
 });

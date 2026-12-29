@@ -15,6 +15,7 @@ import {
 } from "../../data/taxonomy";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/Card";
 import { Button } from "../ui/Button";
+import { ChipToggle } from "../ui/ChipToggle";
 import { Input, Select, Textarea } from "../ui/Field";
 import { Badge } from "../ui/Badge";
 import { Modal } from "../ui/Modal";
@@ -122,17 +123,10 @@ export function CardsManager({
                     hidden && "opacity-45"
                   )}
                 >
-                  <p className="text-sm">{card.text}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <Badge className={isCustom ? "border-rose-400/40 bg-rose-500/20 text-rose-100" : ""}>
-                      {isCustom ? "minha" : "base"}
-                    </Badge>
-                    <Badge>{MODE_LABELS[card.mode]}</Badge>
-                    <Badge>{LEVEL_LABELS[card.level]}</Badge>
-                    {card.cats.map((c) => (
-                      <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>
-                    ))}
-                    <div className="ml-auto flex gap-1">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                    <p className="break-words text-sm">{card.text}</p>
+                    {/* de dois em dois: quatro botões de 44 px lado a lado espremeriam o texto no celular */}
+                    <div className={cn("-mr-2 -mt-2 grid grid-cols-2 gap-1", isCustom && "row-span-2")}>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -169,6 +163,16 @@ export function CardsManager({
                           </Button>
                         </>
                       )}
+                    </div>
+                    <div className={cn("flex flex-wrap gap-1.5", !isCustom && "col-span-2")}>
+                      <Badge className={isCustom ? "border-rose-400/40 bg-rose-500/20 text-rose-100" : ""}>
+                        {isCustom ? "minha" : "base"}
+                      </Badge>
+                      <Badge>{MODE_LABELS[card.mode]}</Badge>
+                      <Badge>{LEVEL_LABELS[card.level]}</Badge>
+                      {card.cats.map((c) => (
+                        <Badge key={c}>{CATEGORY_LABELS[c]}</Badge>
+                      ))}
                     </div>
                   </div>
 
@@ -274,22 +278,15 @@ function CardEditor({
       </div>
       <div className="flex flex-wrap gap-1.5">
         {CATEGORIES.map((c) => (
-          <button
+          <ChipToggle
             key={c}
-            type="button"
-            aria-pressed={cats.includes(c)}
+            pressed={cats.includes(c)}
             onClick={() =>
               setCats((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))
             }
-            className={cn(
-              "rounded-full border px-2.5 py-1 text-[11px] transition toque:min-h-11",
-              cats.includes(c)
-                ? "border-rose-400/50 bg-rose-500/20 text-rose-100"
-                : "border-white/10 bg-white/5 text-rose-100/60"
-            )}
           >
             {CATEGORY_LABELS[c]}
-          </button>
+          </ChipToggle>
         ))}
       </div>
       <div className="flex justify-end gap-2">

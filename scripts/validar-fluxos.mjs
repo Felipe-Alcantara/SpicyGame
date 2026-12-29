@@ -3,7 +3,8 @@
  * Percorre o build (`docs/`) num Chrome de verdade, com cliques por coordenada, e
  * confere o que a suíte não vê porque depende de layout, CSS e navegador: excluir
  * com confirmação, baixar, copiar com a permissão negada, importar (inválido,
- * arquivo escolhido, somar e substituir) e o modal de importar em tela baixa.
+ * arquivo escolhido, somar e substituir), o modal de importar em tela baixa e as
+ * linhas da Biblioteca.
  *
  * Uso (rode `npm run build` antes):
  *   node scripts/validar-fluxos.mjs                      sai com código 1 na primeira falha
@@ -43,6 +44,9 @@ const AVISOS = `[...document.querySelectorAll('.fixed[aria-live="polite"] > div'
 const VISIVEL = "(el) => el.getClientRects().length > 0";
 const BUSCA = `[...document.querySelectorAll('[aria-label="Buscar carta"]')].find(${VISIVEL})`;
 const LINHAS = `[...document.querySelectorAll('[aria-label="Duplicar carta"]')].filter(${VISIVEL}).map((b) => b.parentElement.closest(".rounded-2xl"))`;
+/** Alvos de toque da gaveta com menos de 44 px, pela mesma medição do `npm run acessibilidade`. */
+const ALVOS_PEQUENOS = `import(location.origin + "/acessibilidade.mjs").then(({ medirAlvos, ALVO_CONFORTAVEL }) =>
+  medirAlvos(document.querySelector(".fixed.inset-0.z-40"), window).filter((a) => Math.min(a.largura, a.altura) < ALVO_CONFORTAVEL))`;
 /** O botão visível com esse nome; com um diálogo aberto, só vale o que está dentro dele. */
 const botao = (nome) =>
   `[...(${DIALOGO} ?? document).querySelectorAll("button")].filter(${VISIVEL}).find((b) => (b.getAttribute("aria-label") || b.textContent).trim() === ${JSON.stringify(nome)})`;
@@ -157,9 +161,9 @@ async function abrirPagina(enviar, { origem, temporaria, capturas }) {
   /** Cada abertura recomeça da partida de teste. */
   const abrir = async (largura, altura) => {
     console.log(`\n${largura}×${altura}`);
-    await cdp("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: 1, mobile: true });
+    await cdp("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: 1, mobile: largura < 1024 });
     await cdp("Page.navigate", { url: origem });
-    await ate("o jogo abrir (docs/ existe? rode `npm run build`)", () => avaliar(`!!${botao("Ajustes")}`));
+    await ate("o jogo abrir (docs/ existe? rode `npm run build`)", () => avaliar(`!!${botao("Segredo")}`));
   };
 
   /** Onde fica o centro do botão e o que receberia um toque ali. */
@@ -196,7 +200,7 @@ async function abrirPagina(enviar, { origem, temporaria, capturas }) {
   const caixa = (elemento) => {
     let antes;
     return ate(`parar de se mexer: ${elemento}`, async () => {
-      const agora = await avaliar(`(() => { const { top, bottom } = (${elemento}).getBoundingClientRect(); return { top, bottom }; })()`);
+      const agora = await avaliar(`(() => { const { left, top, bottom } = (${elemento}).getBoundingClientRect(); return { left, top, bottom }; })()`);
       const parou = isDeepStrictEqual(agora, antes);
       antes = agora;
       return parou && agora;
@@ -250,18 +254,45 @@ async function abrirPagina(enviar, { origem, temporaria, capturas }) {
 
 // ---------- Percursos ----------
 
-async function biblioteca(pagina) {
-  await pagina.clicar("Ajustes");
+/** As linhas da Biblioteca que estão na tela: ações ao lado do texto e nada além da largura da lista. */
+async function conferirLinhas(pagina, quais) {
   await pagina.caixa(`${LINHAS}[0]`);
-  const alturas = await pagina.avaliar(`${LINHAS}.map((linha) => linha.getBoundingClientRect().height)`);
-  const media = alturas.reduce((soma, altura) => soma + altura, 0) / alturas.length;
-  console.log(`  --  Biblioteca: ${alturas.length} linhas, altura média de ${media.toFixed(1)} px`);
-  await pagina.avaliar(`${LINHAS}[0].scrollIntoView()`);
-  await pagina.capturar("biblioteca");
+  const { total, media, aoLado, cabe } = await pagina.avaliar(`(() => {
+    const linhas = ${LINHAS}, lista = linhas[0].parentElement;
+    const caixa = (el) => el.getBoundingClientRect();
+    return {
+      total: linhas.length,
+      media: linhas.reduce((soma, linha) => soma + caixa(linha).height, 0) / linhas.length,
+      aoLado: linhas.every((linha) => caixa(linha.querySelector('[aria-label="Duplicar carta"]')).top < caixa(linha.querySelector("p")).bottom),
+      cabe: lista.scrollWidth <= lista.clientWidth,
+    };
+  })()`);
+  console.log(`  --  ${quais}: ${total} linhas, altura média de ${media.toFixed(1)} px`);
+  conferir(`${quais}: as ações ficam ao lado do texto`, aoLado);
+  conferir(`${quais}: nada passa da largura da lista`, cabe);
+}
 
+async function linhasDaBiblioteca(pagina, tela) {
+  await conferirLinhas(pagina, `Biblioteca no ${tela}`);
+  await pagina.avaliar(`${LINHAS}[0].scrollIntoView()`);
+  await pagina.capturar(`biblioteca-${tela}`);
   await pagina.digitar(BUSCA, "Carta de teste");
   await ate("a busca achar as duas cartas próprias", async () => (await pagina.avaliar(`${LINHAS}.length`)) === 2);
-  await pagina.capturar("biblioteca-cartas-proprias");
+  await conferirLinhas(pagina, `Cartas próprias no ${tela}`);
+  await pagina.capturar(`cartas-proprias-${tela}`);
+}
+
+async function biblioteca(pagina) {
+  await pagina.clicar("Ajustes");
+  await linhasDaBiblioteca(pagina, "celular");
+
+  await pagina.clicar("Editar carta");
+  await ate("o formulário de edição abrir", () => pagina.avaliar(`!!${LINHAS}[0].querySelector("[aria-pressed]")`));
+  await pagina.caixa(`${LINHAS}[0]`);
+  await pagina.capturar("editar-carta");
+  const pequenos = await pagina.avaliar(ALVOS_PEQUENOS);
+  conferir("nenhum alvo da gaveta abaixo de 44 px, com a edição aberta", pequenos.length === 0, pequenos);
+  await pagina.clicar("Cancelar");
 
   await pagina.clicar("Excluir carta");
   await ate("a pergunta mostrar qual carta sai", () => pagina.avaliar(`${DIALOGO}.textContent.includes("Carta de teste um")`));
@@ -386,6 +417,8 @@ async function principal(args) {
       await biblioteca(pagina);
       await importar(pagina, await exportar(pagina));
       await telasBaixas(pagina);
+      await pagina.abrir(1280, 900);
+      await linhasDaBiblioteca(pagina, "desktop");
       conferir("nenhum erro no console", errosDaPagina.length === 0, errosDaPagina);
     } finally {
       await fechar();

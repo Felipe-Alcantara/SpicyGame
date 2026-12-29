@@ -14,8 +14,8 @@ import {
 } from "../../data/taxonomy";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/Card";
 import { Button } from "../ui/Button";
+import { ChipToggle } from "../ui/ChipToggle";
 import { Select, Textarea } from "../ui/Field";
-import { cn } from "../../lib/cn";
 
 /** Formulário de carta nova. As cartas criadas ficam só neste navegador. */
 export function AddCardPanel({
@@ -86,21 +86,9 @@ export function AddCardPanel({
 
         <div className="flex flex-wrap gap-1.5">
           {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={selected.includes(c)}
-              onClick={() => toggle(c)}
-              className={cn(
-                "rounded-full border px-3 py-1 text-xs transition toque:min-h-11",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/70",
-                selected.includes(c)
-                  ? "border-rose-400/50 bg-rose-500/20 text-rose-100"
-                  : "border-white/10 bg-white/5 text-rose-100/60 hover:text-rose-100/80"
-              )}
-            >
+            <ChipToggle key={c} pressed={selected.includes(c)} onClick={() => toggle(c)}>
               {CATEGORY_LABELS[c]}
-            </button>
+            </ChipToggle>
           ))}
         </div>
       </CardContent>
