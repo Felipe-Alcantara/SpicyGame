@@ -1156,3 +1156,35 @@ placar ainda em 15 de 15.
 
 No GitHub (workflow `Mutation`), antes do teste novo: 20 de 21, com a `M20` viva (run
 `52451464276`, 27 s de medição). Com ele, 21 de 21.
+
+## [2026-12-29] Carta vista que sai do filtro e volta não se repete
+
+### Contexto
+
+As duas primeiras limitações da entrada de 26/10 (baralho por modo): ocultar e
+reativar uma carta já vista, ou desligar e religar um assunto, a devolvia como nova
+no mesmo ciclo; e "Embaralhar" podia abrir com a carta que estava na tela.
+
+### Decisões
+
+- **As vistas que saem do pool ficam guardadas em `seenOut`**, por modo, até a
+  virada. Ao voltar, entram no começo da parte já vista do baralho.
+- **O contador "N / M" não muda de sentido**: o baralho continua com todas as cartas
+  do pool, então M segue sendo o total. Quando uma vista sai ou volta, N acompanha.
+- **Pool vazio não conta como virada**: desligar tudo e religar mantém as vistas.
+- **`reshuffle` passa a carta da tela para `newCycle`**, como a virada já fazia.
+
+### Validação
+
+Três testes novos, vistos falhando antes da correção (run `52452200599`), e as
+mutações `M22` e `M23` para as duas regras.
+
+### Limitações
+
+- A carta que esperava na tela sem ter sido lida (atrás do aviso da palavra de
+  segurança, ou a próxima de um modo que se deixou) também conta como vista se sair
+  do filtro: volta só no ciclo seguinte. Não repete nada, só adia essa carta.
+- Quem volta com "Anterior" e oculta uma carta da frente a recebe de volta entre as
+  não vistas, como as demais da frente.
+- Se todas as cartas que sobraram no filtro já foram vistas, abre-se um ciclo novo e
+  a memória recomeça.
