@@ -1229,7 +1229,13 @@ Limitação de 26/10: o aviso do "Baixar" fica 3,2 s sobre o fim da gaveta, e o 
 ### Validação
 
 `npm run validar` leva "Copiar" para baixo do aviso, confere quem recebe o toque e toca
-de verdade. Falhou antes da mudança em Linux e Windows (run `52461374448`).
+de verdade. Falhou antes da mudança em Linux e Windows (run `52461374448`) e passou depois
+(run `52461871576`).
+
+### Limitações
+
+- Tocar num aviso aciona o botão coberto por ele. Em tela baixa, logo depois de "Baixar o
+  que tenho hoje", esse botão pode ser "Substituir tudo"; o backup acabou de ser baixado.
 
 ## [2026-12-29] Chip de categoria único e linha da Biblioteca mais baixa
 
@@ -1246,6 +1252,17 @@ no celular os botões da Biblioteca desciam para uma linha só deles.
   continuam com 44 px; o ganho vem do layout.
 - **Carta própria tem quatro botões, em 2×2**, com as etiquetas ao lado deles: em fila,
   sobrariam uns 90 px para o texto no celular.
+
+### Validação
+
+Altura média das 60 primeiras linhas no celular (390×844), pelo `npm run validar` no
+GitHub, runs `52461374448` e `52461871576`: 141,0 → 128,4 px no Windows e 144,7 → 136,2 px
+no Linux. Nenhum alvo da gaveta abaixo de 44 px, com a edição de carta aberta.
+
+### Limitações
+
+- A altura de antes não foi medida no desktop, e `npm run acessibilidade` (contraste) não
+  rodou sobre este build.
 
 ## [2026-12-29] "Baixar o que tenho hoje" no modal de importar
 
@@ -1265,3 +1282,19 @@ arquivo na mão precisava fechar, baixar o backup e voltar.
 ### Limitações
 
 - Quem não tocar no botão continua sem cópia: a substituição segue sem desfazer.
+
+## [2026-12-29] Compartilhar só o baralho: não agora
+
+### Contexto
+
+Quem envia o baralho manda o backup inteiro, com nomes e placar. Faltava decidir se
+haveria um arquivo só de cartas.
+
+### Decisões
+
+- **Não fazer agora**, a opção recomendada na task: ninguém pediu para compartilhar
+  baralho, e hoje só o casal joga. O README avisa o que vai no arquivo.
+- **Reabre** com um pedido concreto ou se o jogo for divulgado.
+- **Se reabrir, formato novo** (`version: 2`, `kind: "cards"`), aceito só por "Só somar
+  cartas". Um `version: 1` com jogadores e placar vazios foi descartado: "Substituir tudo"
+  com ele zeraria a partida de quem recebe.

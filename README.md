@@ -95,7 +95,9 @@ JSON colado ou o arquivo escolhido e tem dois caminhos:
 - **Só somar cartas** acrescenta as cartas próprias do arquivo e não mexe em mais
   nada — é o caminho para receber o baralho de outra pessoa. Carta que o baralho
   já tem (mesmo modo e mesmo texto, sem contar caixa e espaços) é ignorada, e um
-  id que já está em uso ganha um id novo.
+  id que já está em uso ganha um id novo. O arquivo é sempre a partida completa:
+  os nomes e o placar de quem envia não entram no seu jogo, mas dá para lê-los
+  abrindo o arquivo.
 
 O formato `version: 1` não mudou com isso.
 
