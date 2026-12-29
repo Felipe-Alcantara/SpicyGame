@@ -7,6 +7,7 @@
  */
 
 import { CardItem, Mode } from "../data/taxonomy";
+import { parseSavedState } from "./stateTransfer";
 
 export const STORAGE_KEY = "spicy-game-state-v2";
 
@@ -27,16 +28,13 @@ export interface PersistedState {
   scores: Record<string, number>;
 }
 
-/** Lê o estado salvo. Devolve `null` quando não há nada utilizável. */
+/** Lê o estado salvo, já sem os itens malformados. Devolve `null` quando não há nada utilizável. */
 export function loadState(): Partial<PersistedState> | null {
   const raw =
     safeGet(STORAGE_KEY) ?? safeGet(LEGACY_STORAGE_KEY);
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
-      ? parsed
-      : null;
+    return parseSavedState(JSON.parse(raw));
   } catch {
     return null;
   }

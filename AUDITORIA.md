@@ -149,7 +149,11 @@ enquanto o deploy aparecia verde.
 Ver seção 5.1. Corrigidas por arquivo de revisão (`scripts/revisoes/`), com
 três testes novos que falhavam antes da correção.
 
-### P2 — Estado salvo malformado derruba o app em tela branca permanente
+### P2 — Estado salvo malformado derruba o app em tela branca permanente · **resolvido em 29/12**
+
+> **Atualização de 29/12/2026.** A carga passa pelos validadores da importação, item a
+> item: o que está malformado é descartado e o resto fica (`parseSavedState`). O texto
+> abaixo é o diagnóstico original.
 
 `loadState()` aceita qualquer objeto, e o hook hidrata `customCards` sem passar
 pelo validador que a importação já usa (`parseGameState`). No navegador, uma

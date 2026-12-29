@@ -153,6 +153,47 @@ export function parseGameState(json: string): StateTransferResult {
     : { ok: false, error: INVALID_STATE_MESSAGE };
 }
 
+/**
+ * Lê o estado salvo neste navegador com os validadores da importação, mas item a
+ * item: o que está malformado cai sozinho, porque recusar tudo aqui apagaria as
+ * cartas próprias da pessoa. `undefined` manda usar o padrão do jogo.
+ */
+export function parseSavedState(value: unknown): Partial<PersistedState> | null {
+  if (!isJsonObject(value)) return null;
+  return {
+    players: normalizeNames(keepValid(value.players, normalizeNames)) ?? [],
+    currentMode: normalizeMode(value.currentMode) ?? undefined,
+    levelIndex: normalizeLevelIndex(value.levelIndex) ?? undefined,
+    customCards: withUniqueIds(keepValid(value.customCards, normalizeCards)),
+    hiddenIds: normalizeIds(keepValid(value.hiddenIds, normalizeIds)) ?? [],
+    scores: keepValidScores(value.scores),
+  };
+}
+
+/** Passa cada item da lista pelo validador da lista inteira e fica só com os aceitos. */
+function keepValid<T>(value: unknown, normalize: (list: unknown[]) => T[] | null): T[] {
+  return Array.isArray(value) ? value.flatMap((item) => normalize([item]) ?? []) : [];
+}
+
+function keepValidScores(value: unknown): Record<string, number> {
+  if (!isJsonObject(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).flatMap(([name, score]) =>
+      Object.entries(normalizeScores({ [name]: score }) ?? {})
+    )
+  );
+}
+
+/** Carta com id repetido ganha um novo em vez de sumir. */
+function withUniqueIds(cards: CardItem[]): CardItem[] {
+  const ids = new Set<string>();
+  return cards.map((card) => {
+    const id = ids.has(card.id) ? `custom-${uid()}` : card.id;
+    ids.add(id);
+    return { ...card, id };
+  });
+}
+
 function parseLegacyState(value: JsonObject): Partial<TransferableState> | null {
   if (!hasFields(value, LEGACY_FIELDS)) return null;
 
@@ -272,8 +313,9 @@ function normalizeCategories(value: unknown): Record<Category, boolean> | null {
   return categories;
 }
 
+/** Lista vazia é aceita: a primeira versão do jogo criava carta sem categoria nenhuma. */
 function normalizeCategoryList(value: unknown): Category[] | null {
-  if (!Array.isArray(value) || value.length === 0) return null;
+  if (!Array.isArray(value)) return null;
   const categories: Category[] = [];
   for (const item of value) {
     const category = normalizeText(item);
