@@ -1,6 +1,10 @@
 # Dependências
 node_modules/
 
+# Menu de entrada (start_app.py)
+.venv/
+__pycache__/
+
 # Saída de build (o site publicado fica em docs/, versionado de propósito)
 dist/
 

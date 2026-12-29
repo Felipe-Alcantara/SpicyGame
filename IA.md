@@ -1359,3 +1359,33 @@ abria o link caía direto numa carta.
 Três testes em `App.test.tsx`; no `npm run validar`, a primeira visita no desktop e no
 celular, sair, voltar, confirmar, recarregar e resetar. A medição de acessibilidade passou a
 medir o aviso, mas é local e não rodou sobre este build.
+
+## [2026-12-29] Menu de entrada: `start_app.py`
+
+### Contexto
+
+O padrão Felixo (Guia Mínimo, item 11) pede um menu de entrada em todo programa com
+usuário, e aqui só havia `npm ci` e `npm run dev` (AUDITORIA, P3).
+
+### Decisões
+
+- **Iniciar, Instalar, Build / Publicar, Status e Sair**, só chamando os scripts do
+  `package.json`. Nenhuma ação roda `git commit` ou `git push`.
+- **Sem "Configurar"**, que o guia lista: o projeto não tem `.env`, variável nem porta para
+  ajustar. Se passar a ter, entra no menu.
+- **Só `questionary`, instalado numa `.venv/` do projeto** na primeira vez. Não mexe no
+  Python do sistema, e funciona onde ele recusa `pip install` (Debian, Homebrew).
+- **O jogo para com Enter, não com Ctrl+C**: no Windows, o Ctrl+C num `npm.cmd` para na
+  pergunta "Deseja finalizar o arquivo em lotes?". O menu encerra o npm e os filhos dele.
+- **Versão errada de Node ou npm avisa e pergunta**, em vez de travar.
+
+### Validação
+
+`test_start_app.py`, no `Quality` em Linux e Windows, inclusive o encerramento dos filhos do
+processo. No Windows, também o preparo da `.venv/`, a navegação pelas opções e iniciar e
+parar com um npm de mentira.
+
+### Limitações
+
+- macOS não foi testado. É o mesmo caminho de código do Linux.
+- O menu exige um terminal de verdade; fora dele, avisa e sai.
