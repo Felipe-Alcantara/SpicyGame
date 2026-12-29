@@ -1188,3 +1188,28 @@ mutações `M22` e `M23` para as duas regras.
   não vistas, como as demais da frente.
 - Se todas as cartas que sobraram no filtro já foram vistas, abre-se um ciclo novo e
   a memória recomeça.
+
+## [2026-12-29] Validação de fluxos no navegador versionada e no `Quality`
+
+### Contexto
+
+O percurso de 26/10 (28 conferências no Chrome) foi feito por um script de rascunho. Foi
+ele que achou o modal de importar inalcançável em tela baixa, e nada no repositório
+impedia o defeito de voltar.
+
+### Decisões
+
+- **`npm run validar`** (`scripts/validar-fluxos.mjs`), sem dependência nova: fala com o
+  Chrome pelo protocolo de depuração e reaproveita `servir` e `acharChrome`.
+- **Roda no `Quality`, depois do build, em Linux e Windows.** A task sugeria deixar fora
+  do GitHub até decidir o que roda lá; sem isso, a proteção dependeria de alguém lembrar.
+  Para desfazer, basta apagar os dois passos do workflow.
+- **O percurso prova que a conferência do modal funciona**: no fim, tira do `Modal` aberto
+  as classes `max-h-full` e `overflow-y-auto` e exige que ela acuse.
+- **A cópia só é testada com a permissão negada**, para o comando não sobrescrever a área
+  de transferência de quem o roda. A cópia que dá certo segue nos testes de tela.
+
+### Limitações
+
+- Só Chrome, com celular emulado: Safari/iOS e aparelho físico continuam sem teste.
+- O percurso não passa pelo desktop, que a rodada de 26/10 cobria.

@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "mutacao": "node scripts/mutacoes.mjs",
     "acessibilidade": "node scripts/medir-acessibilidade.mjs",
+    "validar": "node scripts/validar-fluxos.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

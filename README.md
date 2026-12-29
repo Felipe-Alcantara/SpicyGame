@@ -118,6 +118,7 @@ npm run typecheck  # só a checagem de tipos
 npm test           # suíte completa de testes (vitest)
 npm run mutacao    # quebra 23 regras de propósito e confere que a suíte acusa (~30 s)
 npm run acessibilidade  # mede alvos de toque e contraste do build (precisa do Chrome e de npm run build)
+npm run validar    # percorre exportar, importar e excluir num Chrome (precisa do Chrome e de npm run build)
 ```
 
 ### Fim de linha
@@ -156,6 +157,18 @@ A medição de contraste é uma aproximação, boa para achar os piores casos e 
 para certificar: usa as cores de fundo dos ancestrais (gradiente: pior caso
 entre as paradas) e não considera desfoque nem sombras. Os limites estão no
 topo de `scripts/acessibilidade.mjs`.
+
+### Validação de fluxos no navegador
+
+`npm run validar` abre o build (`docs/`) num Chrome headless e percorre, com cliques
+por coordenada, o que a suíte não vê: excluir com confirmação, baixar, copiar com a
+permissão negada, importar (inválido, arquivo escolhido, somar e substituir) e o
+modal de importar em 360×560 e 740×360. Termina com erro na primeira falha, inclusive
+se o Chrome não estiver instalado. `-- --capturas <pasta>` salva imagens das telas; sem
+a flag, nada é gravado. `CHROME_PATH` funciona como na medição de acessibilidade.
+
+O `Quality` roda esse percurso a cada push e PR, em Linux e Windows, e guarda as
+imagens por 7 dias na página da execução.
 
 ### Publicar
 
