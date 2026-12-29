@@ -44,6 +44,21 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Usa o build do passo anterior, então vale mesmo com docs/ ainda por regerar.
+      - name: Browser flows
+        shell: bash
+        timeout-minutes: 3
+        run: npm run validar -- --capturas capturas
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas-${{ matrix.os }}
+          path: capturas
+          if-no-files-found: ignore
+          retention-days: 7
+
       # O Pages publica main:/docs como está. Se src/ mudou sem regerar docs/,
       # o site fica com o build antigo e o deploy continua "verde".
       - name: Published build matches source
