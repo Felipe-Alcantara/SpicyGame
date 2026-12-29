@@ -22,6 +22,9 @@ const TONES: Record<ToastTone, string> = {
 /**
  * Avisos discretos no rodapé. Substituem os `alert()` da versão antiga, que
  * travavam a página e quebravam completamente o clima do jogo.
+ *
+ * O toque atravessa o aviso e chega no botão de baixo. Um aviso com botão
+ * próprio precisaria de `pointer-events-auto` só nele.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -51,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.96 }}
               className={cn(
-                "pointer-events-auto rounded-2xl border px-4 py-2.5 text-sm shadow-xl backdrop-blur",
+                "rounded-2xl border px-4 py-2.5 text-sm shadow-xl backdrop-blur",
                 TONES[t.tone]
               )}
             >
