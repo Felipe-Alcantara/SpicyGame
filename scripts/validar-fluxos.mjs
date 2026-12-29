@@ -368,6 +368,12 @@ async function importar(pagina, exportado) {
   await pagina.clicar("Importar");
   await ate("o modal de importar abrir", () => pagina.avaliar(`!!${CAMPO}`));
   await pagina.escolherArquivo(recebido);
+  const copia = JSON.parse((await pagina.baixar(() => pagina.clicar("Baixar o que tenho hoje"))).texto);
+  conferir(
+    "Baixar o que tenho hoje guarda a partida atual e mantém o modal aberto",
+    isDeepStrictEqual([copia.players, copia.scores, copia.customCards], [somada.players, somada.scores, somada.customCards]) &&
+      (await pagina.avaliar(`${CAMPO}.value`)) === recebido
+  );
   await pagina.clicar("Substituir tudo");
   await pagina.semDialogo();
   const trocada = await pagina.partida();

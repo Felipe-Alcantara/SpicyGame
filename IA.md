@@ -1246,3 +1246,22 @@ no celular os botões da Biblioteca desciam para uma linha só deles.
   continuam com 44 px; o ganho vem do layout.
 - **Carta própria tem quatro botões, em 2×2**, com as etiquetas ao lado deles: em fila,
   sobrariam uns 90 px para o texto no celular.
+
+## [2026-12-29] "Baixar o que tenho hoje" no modal de importar
+
+### Contexto
+
+Limitação de 26/10: "Substituir tudo" não tem volta, e quem abria o modal já com o
+arquivo na mão precisava fechar, baixar o backup e voltar.
+
+### Decisões
+
+- **Um botão de baixar dentro do modal**, a opção recomendada na task. Entrega o mesmo
+  arquivo do "Baixar" e não fecha o modal nem perde o que foi colado.
+- Descartadas: baixar sozinho ao confirmar (download que ninguém pediu) e guardar uma
+  cópia no `localStorage` para desfazer (duplica os dados e cria um estado novo para
+  manter).
+
+### Limitações
+
+- Quem não tocar no botão continua sem cópia: a substituição segue sem desfazer.
