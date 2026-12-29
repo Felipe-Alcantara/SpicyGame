@@ -10,8 +10,13 @@ permissions:
 
 jobs:
   quality:
-    name: Node 24 quality gates
-    runs-on: ubuntu-latest
+    name: Node 24 quality gates (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows: o checkout com autocrlf já quebrou o teste do script e docs/.
+        os: [ubuntu-latest, windows-latest]
     timeout-minutes: 10
 
     steps:
@@ -42,6 +47,7 @@ jobs:
       # O Pages publica main:/docs como está. Se src/ mudou sem regerar docs/,
       # o site fica com o build antigo e o deploy continua "verde".
       - name: Published build matches source
+        shell: bash
         run: |
           if [ -n "$(git status --porcelain -- docs)" ]; then
             echo "::error::docs/ está desatualizado: rode npm run build e commite docs/ junto com a mudança em src/."
