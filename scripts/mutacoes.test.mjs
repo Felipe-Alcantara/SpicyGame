@@ -55,10 +55,10 @@ describe("classificar", () => {
 });
 
 describe("lista de mutações", () => {
-  it("tem as 15 regras, com ids únicos", () => {
+  it("tem as 21 regras, com ids únicos", () => {
     const ids = MUTACOES.map((m) => m.id);
-    expect(ids).toHaveLength(15);
-    expect(new Set(ids).size).toBe(15);
+    expect(ids).toHaveLength(21);
+    expect(new Set(ids).size).toBe(21);
   });
 
   it("ainda se aplica ao código atual — a lista não pode envelhecer em silêncio", () => {
