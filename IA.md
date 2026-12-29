@@ -1213,3 +1213,20 @@ impedia o defeito de voltar.
 
 - Só Chrome, com celular emulado: Safari/iOS e aparelho físico continuam sem teste.
 - O percurso não passa pelo desktop, que a rodada de 26/10 cobria.
+
+## [2026-12-29] O toque atravessa os avisos
+
+### Contexto
+
+Limitação de 26/10: o aviso do "Baixar" fica 3,2 s sobre o fim da gaveta, e o toque em
+"Copiar" por baixo dele não acontecia.
+
+### Decisões
+
+- **Tirar o `pointer-events-auto` dos avisos**, a opção recomendada na task: nenhum aviso
+  tem o que clicar. Posição, duração e `aria-live="polite"` não mudaram.
+
+### Validação
+
+`npm run validar` leva "Copiar" para baixo do aviso, confere quem recebe o toque e toca
+de verdade. Falhou antes da mudança em Linux e Windows (run `52461374448`).
