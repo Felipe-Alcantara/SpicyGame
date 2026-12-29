@@ -489,6 +489,58 @@ describe("useGameSession — baralho por modo", () => {
     expect(idsDoBaralho(session)[session.get().cursor + 1]).toMatch(/^custom-/);
   });
 
+  it("carta vista que é ocultada e reativada não se repete no mesmo ciclo", () => {
+    // random fixo: entrando como nova, a carta reativada seria justamente a próxima
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const session = startSession();
+    const vistas = [session.get().currentCard?.id];
+    const verProxima = () => {
+      proxima(session);
+      vistas.push(session.get().currentCard?.id);
+    };
+    for (let passo = 0; passo < 4; passo += 1) verProxima();
+    const ocultada = vistas[2];
+    if (!ocultada) throw new Error("O baralho de teste deveria ter mais de 5 cartas");
+
+    session.update(() => session.get().toggleHidden(ocultada));
+    session.update(() => session.get().toggleHidden(ocultada));
+    while (session.get().cursor < session.get().deck.length - 1) verProxima();
+
+    expect(new Set(vistas).size).toBe(vistas.length);
+    expect(vistas).toHaveLength(session.get().poolSize);
+
+    // a virada recompõe o ciclo com o pool inteiro, inclusive a carta que saiu e voltou
+    proxima(session);
+    expect(session.get().cursor).toBe(0);
+    expect(idsDoBaralho(session).sort()).toEqual([...vistas].sort());
+  });
+
+  it("desligar e religar todos os assuntos segue nas cartas não vistas", () => {
+    const session = startSession();
+    for (let passo = 0; passo < 4; passo += 1) proxima(session);
+    const vistas = idsDoBaralho(session).slice(0, 5);
+
+    session.update(() => session.get().setAllCategories(false));
+    expect(session.get().deck).toEqual([]);
+    session.update(() => session.get().setAllCategories(true));
+
+    expect(idsDoBaralho(session).slice(0, 5)).toEqual(vistas);
+    expect(session.get().cursor).toBe(5);
+    expect(session.get().deck).toHaveLength(session.get().poolSize);
+  });
+
+  it("embaralhar não devolve a carta que estava na tela", () => {
+    // random fixo: o embaralhamento repete a ordem e abriria com a mesma carta
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const session = startSession();
+    const naTela = session.get().currentCard?.id;
+
+    session.update(() => session.get().reshuffle());
+
+    expect(session.get().cursor).toBe(0);
+    expect(session.get().currentCard?.id).not.toBe(naTela);
+  });
+
   it("ocultar a carta da tela passa para a próxima não vista", () => {
     const session = startSession();
     proxima(session);
