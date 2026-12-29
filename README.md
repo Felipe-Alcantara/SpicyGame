@@ -90,7 +90,8 @@ um campo só de leitura mostra o texto, já selecionado. **Importar** aceita o
 JSON colado ou o arquivo escolhido e tem dois caminhos:
 
 - **Substituir tudo** troca jogadores, placar, nível, filtros, cartas ocultas e
-  cartas próprias pelo que está no arquivo.
+  cartas próprias pelo que está no arquivo. Não dá para desfazer: **Baixar o que
+  tenho hoje**, no mesmo modal, guarda a partida atual antes.
 - **Só somar cartas** acrescenta as cartas próprias do arquivo e não mexe em mais
   nada — é o caminho para receber o baralho de outra pessoa. Carta que o baralho
   já tem (mesmo modo e mesmo texto, sem contar caixa e espaços) é ignorada, e um

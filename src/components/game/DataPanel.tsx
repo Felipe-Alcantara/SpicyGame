@@ -123,6 +123,9 @@ export function DataPanel({
             <Button variant="secondary" onClick={() => setImportOpen(false)}>
               Cancelar
             </Button>
+            <Button variant="secondary" onClick={download}>
+              <Download size={14} /> Baixar o que tenho hoje
+            </Button>
             <Button variant="danger" onClick={replaceAll} disabled={!json.trim()}>
               Substituir tudo
             </Button>

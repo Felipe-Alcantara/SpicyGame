@@ -121,6 +121,18 @@ describe("Seus dados — importar", () => {
     expect(notify).toHaveBeenCalledWith("Estado importado com sucesso.", "success");
   });
 
+  it("dá para baixar o que se tem hoje antes de substituir, sem sair do modal", () => {
+    const onImport = vi.fn(() => null);
+    const root = mountImport({ onImport });
+
+    paste(root, FILE);
+    click(button(root, "Baixar o que tenho hoje"));
+
+    expect(downloadJson).toHaveBeenCalledWith(expect.stringMatching(/\.json$/), EXPORTED);
+    expect(onImport).not.toHaveBeenCalled();
+    expect(field(dialog(root)!, "JSON do estado da partida").props.value).toBe(FILE);
+  });
+
   it("Só somar cartas não troca a partida e conta o que entrou", () => {
     const onImport = vi.fn();
     const onMergeCards = vi.fn(() => ({ ok: true as const, added: 2, skipped: 1 }));
