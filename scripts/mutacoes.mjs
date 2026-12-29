@@ -8,7 +8,7 @@
  * a suíte tem de estar verde antes de começar (senão não há o que medir).
  *
  * Uso:
- *   node scripts/mutacoes.mjs            roda as 15 mutações
+ *   node scripts/mutacoes.mjs            roda todas as mutações
  *   node scripts/mutacoes.mjs M01 M03    roda só as indicadas
  *   node scripts/mutacoes.mjs --lista    mostra as mutações sem rodar nada
  *
@@ -47,6 +47,12 @@ export const MUTACOES = [
   { id: "M13", nome: "Carta sem categoria no baralho base", arquivo: "src/data/cards/never.ts", de: /cats: \[[^\]]*\]/, para: "cats: []" },
   { id: "M14", nome: "Carta com texto cortado no baralho base", arquivo: "src/data/cards/never.ts", de: /(text: "[^"]{25,}?)[.?!]"/, para: '$1…"' },
   { id: "M15", nome: "`{p}` no Mais Provável", arquivo: "src/data/cards/most.ts", de: /text: "/, para: 'text: "{p} ' },
+  { id: "M16", nome: "Limite desligado tratado como assunto", arquivo: HOOK, de: "!c.cats.some((k) => LIMIT_CATEGORIES.includes(k) && !cats[k])", para: "true" },
+  { id: "M17", nome: "Sair do modo não gasta a carta da tela", arquivo: HOOK, de: "if (!safewordPending) setDecks((all) => patchDeck(all, currentMode, advance));", para: "" },
+  { id: "M18", nome: "Clicar no modo já aberto gasta carta", arquivo: HOOK, de: "if (mode === currentMode) return;", para: "" },
+  { id: "M19", nome: "Carta editada fica com o texto antigo no baralho", arquivo: HOOK, de: "cards.flatMap((card) => current.get(card.id) ?? [])", para: "cards.filter((card) => current.has(card.id))" },
+  { id: "M20", nome: "Cartas novas entram sempre logo depois da carta da tela", arquivo: HOOK, de: "Math.floor(Math.random() * (unseen.length + 1))", para: "0" },
+  { id: "M21", nome: "Ciclo novo pode abrir com a última carta vista", arquivo: HOOK, de: "[shuffled[0], shuffled[end]] = [shuffled[end], shuffled[0]];", para: "" },
 ];
 
 /** Devolve a fonte com a mutação aplicada; recusa se o código já não casa com ela. */
