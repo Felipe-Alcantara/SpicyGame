@@ -9,7 +9,7 @@
 
 ## 📊 ESTADO ATUAL (RESUMO VIVO)
 
-Última atualização: [2026-12-28]
+Última atualização: [2026-12-29]
 
 - **Fase**: v0.2.1 — auditoria geral concluída em duas passadas (14/09 e 27/09);
   parecer completo em [`AUDITORIA.md`](AUDITORIA.md). Site no ar igual ao `main`.
@@ -1082,3 +1082,30 @@ compara `docs/` com o build falhou, porque `docs/` não foi regerado junto.
 - **Não visto em navegador nem em aparelho**, e os testes novos não foram vistos
   falhando antes da mudança. O anúncio do leitor de tela também não foi testado.
 - O site só mostra o aviso depois de `npm run build` com `docs/` commitado.
+
+## [2026-12-29] LF também no checkout do Windows
+
+### Contexto
+
+Pendência de 26/10: com `core.autocrlf=true`, o checkout gravava CRLF. O shebang
+com `\r` impedia os testes de `scripts/` de carregar, e o build gerava um
+`docs/index.html` que o `Quality` recusa. O CI só rodava em Linux e não via.
+
+### Decisões
+
+- **`* text=auto eol=lf` para tudo**, em vez de só `*.mjs` e `index.html`: a lista
+  estreita envelhece a cada arquivo novo, e o repositório já guardava tudo em LF,
+  então nenhum arquivo precisou ser renormalizado.
+- **`Quality` em Linux e Windows**, com os mesmos passos.
+
+### Validação
+
+No PR #2, o Windows foi ligado antes da correção (run `52449366295`): Linux passou
+e o Windows falhou em `npm test`, com `aplicar-revisao-cartas.test.mjs` e
+`mutacoes.test.mjs` em `SyntaxError: Invalid or unexpected token`.
+
+### Limitações
+
+- Clone do Windows anterior à regra continua com CRLF no disco: clonar de novo.
+- A falha do build com CRLF não foi reproduzida no CI, porque o job parou antes,
+  nos testes; ela foi medida em 26/10 e vista de novo em 28/12.
