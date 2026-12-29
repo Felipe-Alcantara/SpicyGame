@@ -2,8 +2,8 @@
 /**
  * Mede a acessibilidade do build (`docs/`) num Chrome de verdade: alvos de toque
  * e contraste do texto, no celular (390×844, `pointer: coarse`) e no desktop
- * (1280×900). Telas medidas: inicial, modal do Segredo e gaveta de Ajustes (só
- * no celular, onde ela existe).
+ * (1280×900). Telas medidas: aviso 18+, inicial, modal do Segredo e gaveta de
+ * Ajustes (só no celular, onde ela existe).
  *
  * Uso (rode `npm run build` antes):
  *   node scripts/medir-acessibilidade.mjs              resumo
@@ -33,6 +33,9 @@ const DISPOSITIVOS = [
 
 const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 
+/** O botão que passa do aviso 18+ para o jogo. */
+export const CONFIRMAR_IDADE = "Tenho 18 anos ou mais e estou de acordo";
+
 /** Página que carrega o app num iframe do tamanho da janela e mede cada tela. */
 export const PAGINA_DE_MEDICAO = `<!doctype html><meta charset="utf-8">
 <body style="margin:0"><iframe id="app" src="/" style="border:0"></iframe>
@@ -49,7 +52,14 @@ await esperar(1500);
 const doc = quadro.contentDocument, win = quadro.contentWindow;
 const botao = (nome) => [...doc.querySelectorAll("button")].find((b) => (b.getAttribute("aria-label") || b.textContent).trim() === nome);
 const medir = (raiz) => ({ alvos: medirAlvos(raiz, win), contraste: medirContraste(raiz, win) });
-const telas = { inicial: medir(doc.body) };
+const telas = {};
+const confirmar = botao("${CONFIRMAR_IDADE}");
+if (confirmar) {
+  telas.aviso = medir(doc.body);
+  confirmar.click();
+  await esperar(1200);
+}
+telas.inicial = medir(doc.body);
 if (botao("Segredo")) {
   botao("Segredo").click();
   await esperar(1200);

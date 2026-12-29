@@ -40,7 +40,7 @@ ficou listado para vocês decidirem (seção 5).
 | Pergunta | Decisão |
 | --- | --- |
 | Virar app? | **Não agora.** Se surgir demanda por instalar ou jogar offline, o caminho é **PWA** (sem loja). App nativo fica fora: Apple e Google recusam conteúdo sexual explícito. |
-| Publicação do conteúdo adulto | **Continua público, com um aviso 18+ na primeira visita**, lembrado no próprio navegador. Implementação aberta como task. |
+| Publicação do conteúdo adulto | **Continua público, com um aviso 18+ na primeira visita**, lembrado no próprio navegador. Implementado em 29/12/2026. |
 | Site defasado | **Publicar o build atual já** — feito e conferido no ar. |
 | Cartas com defeito | **Corrigir o que está quebrado e listar o resto** — feito. |
 | Conta e servidor | Continua 100% local e sem conta, como já estava escrito na task: é uma qualidade do produto, e só muda com motivo real. |
