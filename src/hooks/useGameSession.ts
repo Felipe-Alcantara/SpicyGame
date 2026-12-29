@@ -115,14 +115,17 @@ export function useGameSession() {
   useEffect(() => {
     const saved = loadState();
     if (saved) {
-      if (Array.isArray(saved.players) && saved.players.length) setPlayers(saved.players);
-      if (saved.currentMode) setCurrentMode(saved.currentMode);
-      if (typeof saved.levelIndex === "number") setLevelIndex(saved.levelIndex);
+      if (saved.players?.length) setPlayers(saved.players);
+      if (saved.currentMode !== undefined) setCurrentMode(saved.currentMode);
+      if (saved.levelIndex !== undefined) setLevelIndex(saved.levelIndex);
       // categorias não são restauradas: limite vale só para a visita, e toda
       // visita começa com tudo ligado (decisão do dono em 08/10/2026)
-      if (Array.isArray(saved.customCards)) setCustomCards(saved.customCards);
-      if (Array.isArray(saved.hiddenIds)) setHiddenIds(saved.hiddenIds);
-      if (saved.scores) setScores(saved.scores);
+      const custom = saved.customCards ?? [];
+      setCustomCards(custom);
+      // id oculto de carta que já não existe sai aqui, para não se acumular no salvo
+      const existing = new Set([...ALL_BASE_CARDS, ...custom].map((card) => card.id));
+      setHiddenIds((saved.hiddenIds ?? []).filter((id) => existing.has(id)));
+      setScores(saved.scores ?? {});
     }
     setHydrated(true);
   }, []);

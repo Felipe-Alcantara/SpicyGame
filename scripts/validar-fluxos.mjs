@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Percorre o build (`docs/`) num Chrome de verdade, com cliques por coordenada, e
- * confere o que a suíte não vê porque depende de layout, CSS e navegador: excluir
- * com confirmação, baixar, copiar com a permissão negada, importar (inválido,
- * arquivo escolhido, somar e substituir), o modal de importar em tela baixa e as
- * linhas da Biblioteca.
+ * confere o que a suíte não vê porque depende de layout, CSS e navegador: abrir com
+ * uma carta salva malformada, excluir com confirmação, baixar, copiar com a permissão
+ * negada, importar (inválido, arquivo escolhido, somar e substituir), o modal de
+ * importar em tela baixa e as linhas da Biblioteca.
  *
  * Uso (rode `npm run build` antes):
  *   node scripts/validar-fluxos.mjs                      sai com código 1 na primeira falha
@@ -30,7 +30,12 @@ const PARTIDA = {
   players: ["Ana", "Beto"],
   currentMode: "truth",
   levelIndex: 1,
-  customCards: [carta("custom-1", "Carta de teste um"), carta("custom-2", "Carta de teste dois")],
+  // a terceira, sem `cats`, já deixou a tela branca em toda carga: o jogo tem de abrir e descartar só ela
+  customCards: [
+    carta("custom-1", "Carta de teste um"),
+    carta("custom-2", "Carta de teste dois"),
+    { ...carta("custom-3", "Carta malformada"), cats: undefined },
+  ],
   hiddenIds: [],
   scores: { Ana: 3 },
 };
@@ -39,6 +44,8 @@ const PARTIDA = {
 
 const DIALOGO = `document.querySelector('[role="dialog"]')`;
 const CAMPO = `${DIALOGO}.querySelector("textarea")`;
+/** O "N / M" da carta na tela; "0 / 0" quando não há carta. */
+const CONTADOR = `document.querySelector('[aria-label="Carta atual"] header .tabular-nums').textContent`;
 const AVISOS = `[...document.querySelectorAll('.fixed[aria-live="polite"] > div')]`;
 /** O painel de ajustes existe duas vezes no DOM (lateral escondida e gaveta): só vale o visível. */
 const VISIVEL = "(el) => el.getClientRects().length > 0";
@@ -254,6 +261,12 @@ async function abrirPagina(enviar, { origem, temporaria, capturas }) {
 
 // ---------- Percursos ----------
 
+async function estadoMalformado(pagina) {
+  await ate("o salvo ficar só com as duas cartas válidas", async () => (await pagina.partida()).customCards.length === 2);
+  await ate("a primeira carta aparecer", async () => /^1 \/ [1-9]/.test(await pagina.avaliar(CONTADOR)));
+  conferir("com uma carta salva malformada, o jogo abre, mostra carta e descarta só ela", true);
+}
+
 /** As linhas da Biblioteca que estão na tela: ações ao lado do texto e nada além da largura da lista. */
 async function conferirLinhas(pagina, quais) {
   await pagina.caixa(`${LINHAS}[0]`);
@@ -420,6 +433,7 @@ async function principal(args) {
       await enviar("Browser.setPermission", { permission: { name: "clipboard-write" }, setting: "denied", origin: origem });
 
       await pagina.abrir(390, 844);
+      await estadoMalformado(pagina);
       await biblioteca(pagina);
       await importar(pagina, await exportar(pagina));
       await telasBaixas(pagina);

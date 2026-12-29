@@ -217,6 +217,33 @@ describe("useGameSession — hidratação e persistência", () => {
       "Ele",
     ]);
   });
+
+  it("abre com o estado salvo malformado: descarta só o que é inválido e mantém o resto", () => {
+    const valid = makeCard({ id: "custom-valida", mode: "truth" });
+    const { cats: _cats, ...withoutCats } = makeCard({ id: "custom-sem-cats" });
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        players: ["Ana", 7, "Bia"],
+        currentMode: "inexistente",
+        levelIndex: LEVELS.length,
+        customCards: [withoutCats, valid],
+        hiddenIds: ["custom-apagada", null, "n1"],
+        scores: { Ana: 3, Bia: "muitos" },
+      }),
+    );
+
+    const session = startSession().get();
+
+    expect(session.currentCard).toBeDefined();
+    expect(session.players).toEqual(["Ana", "Bia"]);
+    expect(session.currentMode).toBe("never");
+    expect(session.levelIndex).toBe(1);
+    expect(session.customCards).toEqual([valid]);
+    expect(session.hiddenIds).toEqual(["n1"]);
+    expect(session.scores).toEqual({ Ana: 3 });
+    expect(readJson<{ customCards: CardItem[] }>(storage, STORAGE_KEY).customCards).toEqual([valid]);
+  });
 });
 
 describe("useGameSession — baralho e filtros", () => {

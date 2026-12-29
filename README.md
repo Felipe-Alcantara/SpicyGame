@@ -36,7 +36,9 @@ aparelho.
 
 Jogadores, modo, nível, cartas próprias, cartas ocultas e placar ficam salvos no
 `localStorage` do próprio navegador. As categorias não: os limites valem só para
-a visita. O baralho de cada modo também não: recarregar a página reembaralha.
+a visita. O baralho de cada modo também não: recarregar a página reembaralha. Se
+algo salvo estiver malformado, o jogo descarta só aquele item ao abrir e mantém o
+resto.
 
 ### Formato de exportação e importação
 
@@ -166,7 +168,8 @@ topo de `scripts/acessibilidade.mjs`.
 `npm run validar` abre o build (`docs/`) num Chrome headless e percorre, com cliques
 por coordenada, o que a suíte não vê: excluir com confirmação, baixar, copiar com a
 permissão negada, importar (inválido, arquivo escolhido, somar e substituir) e o
-modal de importar em 360×560 e 740×360. Também mede as linhas da Biblioteca, no celular
+modal de importar em 360×560 e 740×360. A partida de teste traz uma carta malformada,
+para provar que o jogo abre mesmo assim. Também mede as linhas da Biblioteca, no celular
 e no desktop, e os alvos de 44 px da gaveta. Termina com erro na primeira falha,
 inclusive se o Chrome não estiver instalado. `-- --capturas <pasta>` salva imagens das
 telas; sem a flag, nada é gravado. `CHROME_PATH` funciona como na medição de

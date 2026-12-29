@@ -19,8 +19,8 @@
 - **Em andamento**: nada neste repositório.
 - **Próximo passo sugerido**: o aviso 18+ (os dois P1 da auditoria — limites no
   filtro e baralho por modo — já foram resolvidos).
-- **Risco aberto**: estado salvo malformado deixa a tela branca; revisão
-  editorial das cartas pendente com o casal. Todos com task aberta.
+- **Risco aberto**: revisão editorial das cartas pendente com o casal, com task
+  aberta.
 
 ---
 
@@ -1298,3 +1298,34 @@ haveria um arquivo só de cartas.
 - **Se reabrir, formato novo** (`version: 2`, `kind: "cards"`), aceito só por "Só somar
   cartas". Um `version: 1` com jogadores e placar vazios foi descartado: "Substituir tudo"
   com ele zeraria a partida de quem recebe.
+
+## [2026-12-29] Estado salvo passa pelo validador da importação
+
+### Contexto
+
+A carga do `localStorage` aceitava qualquer objeto: uma carta própria sem `cats` deixava a
+tela branca em toda carga, sem saída pela interface (AUDITORIA, P2).
+
+### Decisões
+
+- **`parseSavedState`** (`lib/stateTransfer.ts`) usa os mesmos validadores da importação,
+  passando um item por vez: cai só o malformado. A importação continua tudo-ou-nada.
+- **Modo ou nível inválido volta ao padrão**; jogador, placar ou id oculto inválido sai sozinho.
+- **Carta com id repetido ganha id novo**, em vez de sumir.
+- **Carta com `cats: []` continua válida, agora também na importação.** A primeira versão do
+  jogo (2025) deixava criar carta sem categoria; descartá-la na carga apagaria carta de quem
+  joga desde então, e o backup dela era recusado. Ela não entra no baralho até ganhar uma
+  categoria pela Biblioteca, como já era.
+- **`hiddenIds` perde na carga os ids de cartas que já não existem.** O `reservedIds` de
+  `mergeCustomCards` fica: uma carta apagada na visita atual ainda deixa o id lá.
+- **Sem error boundary**, que era opcional na task: a causa conhecida acabou.
+
+### Validação
+
+Testes para carta sem `cats`, modo inválido e nível fora da faixa; e a partida de teste do
+`npm run validar` traz a carta malformada, então o percurso inteiro no Chrome parte dela.
+
+### Limitações
+
+- A carta descartada some do salvo na gravação seguinte, sem aviso na tela.
+- Se o JSON inteiro estiver ilegível, o jogo recomeça do padrão, como antes.

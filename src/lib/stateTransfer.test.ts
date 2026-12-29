@@ -7,6 +7,7 @@ import {
   exportFileName,
   mergeCustomCards,
   parseGameState,
+  parseSavedState,
   serializeGameState,
   type TransferableState,
 } from "./stateTransfer";
@@ -144,6 +145,32 @@ describe("stateTransfer", () => {
 function card(overrides: Partial<CardItem> = {}): CardItem {
   return { id: "custom-a", mode: "truth", text: "Pergunta", level: "cute", cats: ["cute"], ...overrides };
 }
+
+describe("parseSavedState", () => {
+  it("devolve null para o que não é objeto", () => {
+    expect(parseSavedState(["não é estado"])).toBeNull();
+    expect(parseSavedState(null)).toBeNull();
+  });
+
+  it("campo ausente ou do tipo errado fica com o padrão, sem derrubar os outros", () => {
+    const state = parseSavedState({ customCards: [card()], players: "Ana", levelIndex: -1, scores: [] });
+
+    expect(state).toEqual({ players: [], customCards: [card()], hiddenIds: [], scores: {} });
+  });
+
+  it("mantém a carta sem nenhuma categoria marcada, que a primeira versão do jogo deixava criar", () => {
+    const semCategoria = card({ cats: [] });
+
+    expect(parseSavedState({ customCards: [semCategoria] })?.customCards).toEqual([semCategoria]);
+  });
+
+  it("carta com id repetido ganha id novo em vez de sumir", () => {
+    const cards = parseSavedState({ customCards: [card(), card({ text: "Outra" })] })?.customCards ?? [];
+
+    expect(cards.map((c) => c.text)).toEqual(["Pergunta", "Outra"]);
+    expect(new Set(cards.map((c) => c.id)).size).toBe(2);
+  });
+});
 
 describe("mergeCustomCards", () => {
   const newIds = () => {
