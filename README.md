@@ -119,6 +119,12 @@ npm run mutacao    # quebra 15 regras de propósito e confere que a suíte acusa
 npm run acessibilidade  # mede alvos de toque e contraste do build (precisa do Chrome e de npm run build)
 ```
 
+### Fim de linha
+
+O repositório usa LF também no Windows (`.gitattributes`), porque CRLF quebra os
+testes de `scripts/` e o build de `docs/`. Um clone do Windows anterior a essa
+regra continua com CRLF nos arquivos já baixados: clone de novo.
+
 ### Teste de mutação
 
 `npm test` verde só diz que os testes passam, não que eles protegem alguma

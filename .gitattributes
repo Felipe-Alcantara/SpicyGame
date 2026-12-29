@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# LF também no checkout do Windows: com CRLF, o shebang dos scripts e o build de docs/ quebram.
+* text=auto eol=lf
