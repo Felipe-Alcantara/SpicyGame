@@ -18,7 +18,8 @@ aparelho.
   não se repete até ele acabar — inclusive alternando Verdade e Desafio. Sair de
   um modo dá a carta da tela como vista; ao voltar, o baralho segue da próxima.
   Mudar filtros ou cartas não reembaralha: as já vistas ficam e as novas entram
-  entre as que faltam.
+  entre as que faltam. Carta vista que sai do filtro e volta continua vista, e
+  "Embaralhar" não abre com a carta que estava na tela.
 - **Palavra de segurança**: antes da primeira carta de BDSM ou Kink da partida, em
   qualquer modo, o jogo mostra a palavra ("vermelho", em `SAFEWORD` de
   `src/data/taxonomy.ts`) e só abre a carta depois do "Combinado". O aviso volta
@@ -115,7 +116,7 @@ npm run lint       # checa regras mínimas de JavaScript/TypeScript
 npm run preview    # serve o build local
 npm run typecheck  # só a checagem de tipos
 npm test           # suíte completa de testes (vitest)
-npm run mutacao    # quebra 21 regras de propósito e confere que a suíte acusa (~30 s)
+npm run mutacao    # quebra 23 regras de propósito e confere que a suíte acusa (~30 s)
 npm run acessibilidade  # mede alvos de toque e contraste do build (precisa do Chrome e de npm run build)
 ```
 

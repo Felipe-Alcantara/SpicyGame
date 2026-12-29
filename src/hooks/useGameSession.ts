@@ -38,11 +38,14 @@ const allCategoriesOn = (): Record<Category, boolean> =>
     {} as Record<Category, boolean>
   );
 
-/** Baralho de um modo: a ordem sorteada e a posição da carta que está na tela. */
-type ModeDeck = { cards: CardItem[]; cursor: number };
+/**
+ * Baralho de um modo: a ordem sorteada, a posição da carta que está na tela e as
+ * cartas já vistas neste ciclo que saíram do pool (ocultadas ou filtradas).
+ */
+type ModeDeck = { cards: CardItem[]; cursor: number; seenOut: CardItem[] };
 type Decks = Partial<Record<Mode, ModeDeck>>;
 
-const EMPTY_DECK: ModeDeck = { cards: [], cursor: 0 };
+const EMPTY_DECK: ModeDeck = { cards: [], cursor: 0, seenOut: [] };
 
 /** Embaralha um ciclo novo; havendo outra carta, ele não abre com a que acabou de sair. */
 function newCycle(cards: CardItem[], last?: CardItem): ModeDeck {
@@ -51,13 +54,13 @@ function newCycle(cards: CardItem[], last?: CardItem): ModeDeck {
   if (last && end > 0 && shuffled[0].id === last.id) {
     [shuffled[0], shuffled[end]] = [shuffled[end], shuffled[0]];
   }
-  return { cards: shuffled, cursor: 0 };
+  return { cards: shuffled, cursor: 0, seenOut: [] };
 }
 
 /** Segue para a próxima carta; no fim do baralho abre um ciclo novo. */
-function advance({ cards, cursor }: ModeDeck): ModeDeck {
+function advance({ cards, cursor, seenOut }: ModeDeck): ModeDeck {
   return cursor < cards.length - 1
-    ? { cards, cursor: cursor + 1 }
+    ? { cards, cursor: cursor + 1, seenOut }
     : newCycle(cards, cards[cursor]);
 }
 
@@ -69,16 +72,18 @@ const patchDeck = (decks: Decks, mode: Mode, change: (deck: ModeDeck) => ModeDec
 /**
  * Ajusta o baralho do modo ao pool atual sem recomeçar: as cartas vistas e a
  * ordem das não vistas ficam, as que saíram do pool caem e as novas entram em
- * posições sorteadas entre as não vistas. Cada carta é trocada pelo objeto
- * atual do pool, para que um texto editado apareça.
+ * posições sorteadas entre as não vistas. Carta vista que volta ao pool volta
+ * como vista, até a virada. Cada carta é trocada pelo objeto atual do pool, para
+ * que um texto editado apareça.
  */
 function syncDeck(saved: ModeDeck | undefined, pool: CardItem[]): ModeDeck {
   if (!saved) return newCycle(pool);
   const current = new Map(pool.map((card) => [card.id, card]));
   const refresh = (cards: CardItem[]) => cards.flatMap((card) => current.get(card.id) ?? []);
-  const seen = refresh(saved.cards.slice(0, saved.cursor + 1));
+  const viewed = [...saved.seenOut, ...saved.cards.slice(0, saved.cursor + 1)];
+  const seen = refresh(viewed);
   const unseen = refresh(saved.cards.slice(saved.cursor + 1));
-  const known = new Set(saved.cards.map((card) => card.id));
+  const known = new Set([...saved.seenOut, ...saved.cards].map((card) => card.id));
   for (const card of pool) {
     if (!known.has(card.id)) unseen.splice(Math.floor(Math.random() * (unseen.length + 1)), 0, card);
   }
@@ -86,7 +91,10 @@ function syncDeck(saved: ModeDeck | undefined, pool: CardItem[]): ModeDeck {
   // saindo a carta da tela, a próxima não vista ocupa o lugar dela
   const onScreenLeft = !current.has(saved.cards[saved.cursor]?.id ?? "");
   const cursor = onScreenLeft ? seen.length : seen.length - 1;
-  return cursor < cards.length ? { cards, cursor } : newCycle(cards, seen[seen.length - 1]);
+  // pool vazio não é virada: a memória das vistas espera as cartas voltarem
+  return cursor < cards.length || !cards.length
+    ? { cards, cursor, seenOut: viewed.filter((card) => !current.has(card.id)) }
+    : newCycle(cards, seen[seen.length - 1]);
 }
 
 export function useGameSession() {
@@ -163,13 +171,13 @@ export function useGameSession() {
 
   const previousCard = useCallback(() => {
     setDecks((all) =>
-      patchDeck(all, currentMode, ({ cards, cursor: at }) => ({ cards, cursor: Math.max(0, at - 1) }))
+      patchDeck(all, currentMode, (deck) => ({ ...deck, cursor: Math.max(0, deck.cursor - 1) }))
     );
   }, [currentMode]);
 
   const reshuffle = useCallback(() => {
-    setDecks((all) => ({ ...all, [currentMode]: newCycle(pool) }));
-  }, [currentMode, pool]);
+    setDecks((all) => ({ ...all, [currentMode]: newCycle(pool, currentCard) }));
+  }, [currentMode, pool, currentCard]);
 
   /** Sair de um modo dá a carta da tela como vista: ao voltar, o baralho dele segue da próxima. */
   const switchMode = useCallback(

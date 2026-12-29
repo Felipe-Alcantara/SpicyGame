@@ -33,7 +33,7 @@ const HOOK = "src/hooks/useGameSession.ts";
 /** `de` string: tem de aparecer 1 vez. `de` RegExp: troca só a primeira ocorrência. */
 export const MUTACOES = [
   { id: "M01", nome: "Nível máximo exclusivo (`<` no lugar de `<=`)", arquivo: HOOK, de: "levelRank(c.level) <= levelIndex);", para: "levelRank(c.level) < levelIndex);" },
-  { id: "M02", nome: "Fim do baralho recomeça sem reembaralhar", arquivo: HOOK, de: ": newCycle(cards, cards[cursor]);", para: ": { cards, cursor: 0 };" },
+  { id: "M02", nome: "Fim do baralho recomeça sem reembaralhar", arquivo: HOOK, de: ": newCycle(cards, cards[cursor]);", para: ": { cards, cursor: 0, seenOut: [] };" },
   { id: "M03", nome: "Sem a trava `hydrated` ao salvar", arquivo: HOOK, de: "if (!hydrated) return;", para: "" },
   { id: "M04", nome: "Filtro de categorias ignorado", arquivo: HOOK, de: "return byCats;", para: "return byLevel;" },
   { id: "M05", nome: "Cartas ocultas ignoradas", arquivo: HOOK, de: "const visible = allCards.filter((c) => !hiddenIds.includes(c.id));", para: "const visible = allCards;" },
@@ -53,6 +53,8 @@ export const MUTACOES = [
   { id: "M19", nome: "Carta editada fica com o texto antigo no baralho", arquivo: HOOK, de: "cards.flatMap((card) => current.get(card.id) ?? [])", para: "cards.filter((card) => current.has(card.id))" },
   { id: "M20", nome: "Cartas novas entram sempre logo depois da carta da tela", arquivo: HOOK, de: "Math.floor(Math.random() * (unseen.length + 1))", para: "0" },
   { id: "M21", nome: "Ciclo novo pode abrir com a última carta vista", arquivo: HOOK, de: "[shuffled[0], shuffled[end]] = [shuffled[end], shuffled[0]];", para: "" },
+  { id: "M22", nome: "Carta vista que sai do filtro e volta entra como nova", arquivo: HOOK, de: "seenOut: viewed.filter((card) => !current.has(card.id))", para: "seenOut: []" },
+  { id: "M23", nome: "Embaralhar pode devolver a carta da tela", arquivo: HOOK, de: "newCycle(pool, currentCard)", para: "newCycle(pool)" },
 ];
 
 /** Devolve a fonte com a mutação aplicada; recusa se o código já não casa com ela. */
