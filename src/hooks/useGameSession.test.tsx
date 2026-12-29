@@ -472,6 +472,23 @@ describe("useGameSession — baralho por modo", () => {
     expect(depois.filter((id) => !id.startsWith("custom-"))).toEqual(semAOcultada);
   });
 
+  it("a carta nova entra em posição sorteada entre as não vistas", () => {
+    const session = startSession();
+    const sorteio = vi.spyOn(Math, "random");
+    const somarCarta = () =>
+      session.update(() =>
+        session.get().addCustomCard({ mode: "never", text: "Nova", level: "cute", cats: ["cute"] }),
+      );
+
+    sorteio.mockReturnValue(0.999);
+    somarCarta();
+    expect(idsDoBaralho(session).pop()).toMatch(/^custom-/);
+
+    sorteio.mockReturnValue(0);
+    somarCarta();
+    expect(idsDoBaralho(session)[session.get().cursor + 1]).toMatch(/^custom-/);
+  });
+
   it("ocultar a carta da tela passa para a próxima não vista", () => {
     const session = startSession();
     proxima(session);

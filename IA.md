@@ -1133,3 +1133,26 @@ rótulo `ubuntu-latest` ia passar para o Ubuntu 26 sem commit nenhum daqui.
 - O GitHub desliga o agendamento de repositório público parado há 60 dias; religar
   é um clique na aba Actions.
 - A medição de acessibilidade (`npm run acessibilidade`) continua só local.
+
+## [2026-12-29] Mutação cobre os limites do filtro e o baralho por modo
+
+### Contexto
+
+As 15 mutações são as da auditoria de 27/09. Os limites do filtro (08/10) e o
+baralho por modo (26/10) nasceram depois: dava para quebrar uma dessas regras com o
+placar ainda em 15 de 15.
+
+### O que mudou
+
+- `M16` a `M21` em `scripts/mutacoes.mjs`: limite tratado como assunto, sair do modo
+  sem gastar a carta, clicar no modo aberto gastando carta, carta editada com o texto
+  antigo, cartas novas sempre logo depois da tela e ciclo que abre com a última vista.
+- **`M16` troca a exclusão por `true`**, em vez de só tirar a negação como dizia a
+  task: sem a negação o baralho inteiro muda e quase todo teste acusa, o que não mede
+  a regra do limite.
+- Um teste novo, `a carta nova entra em posição sorteada entre as não vistas`.
+
+### Validação
+
+No GitHub (workflow `Mutation`), antes do teste novo: 20 de 21, com a `M20` viva (run
+`52451464276`, 27 s de medição). Com ele, 21 de 21.
