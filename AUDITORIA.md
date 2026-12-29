@@ -245,7 +245,7 @@ sobreviviam na base e morreram com os testes desta rodada.
 - `actions/checkout@v4` e `actions/setup-node@v4` rodam em Node 20, que o GitHub
   já marca como depreciado.
 - O padrão Felixo pede um `start_app.py` com menu em todo programa; o projeto
-  não tem.
+  não tem. **Resolvido em 29/12.**
 - O template do `IA.md` manda arquivar histórico antigo em `docs/ia-archive/`,
   mas aqui `docs/` é a pasta publicada pelo Pages — arquivar ali publicaria o
   histórico. Se for compactar, use outra pasta.

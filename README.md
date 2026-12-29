@@ -110,6 +110,18 @@ O formato `version: 1` não mudou com isso.
 Requisito: Node.js 24.x (LTS) e npm 11.x. As versões suportadas estão
 declaradas em `package.json`.
 
+Forma mais simples, para quem tem Python 3.8 ou mais novo, é o menu:
+
+```bash
+python start_app.py      # no Linux e no macOS, pode ser python3
+```
+
+Nele você escolhe **Iniciar**, **Instalar**, **Build / Publicar** ou **Status**. Na
+primeira vez ele baixa o que precisa para se desenhar numa pasta `.venv/` do projeto. O
+menu nunca faz commit nem push: publicar continua sendo decisão de quem roda.
+
+Sem o menu:
+
 ```bash
 npm ci           # instala exatamente o lockfile
 npm run dev     # sobe em http://localhost:5173/
@@ -123,6 +135,7 @@ npm run lint       # checa regras mínimas de JavaScript/TypeScript
 npm run preview    # serve o build local
 npm run typecheck  # só a checagem de tipos
 npm test           # suíte completa de testes (vitest)
+python -m unittest # testes do menu (start_app.py)
 npm run mutacao    # quebra 23 regras de propósito e confere que a suíte acusa (~30 s)
 npm run acessibilidade  # mede alvos de toque e contraste do build (precisa do Chrome e de npm run build)
 npm run validar    # percorre exportar, importar e excluir num Chrome (precisa do Chrome e de npm run build)

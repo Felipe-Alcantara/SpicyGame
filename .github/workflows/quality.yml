@@ -41,6 +41,10 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Start menu tests
+        shell: bash
+        run: $(command -v python3 || command -v python) -m unittest
+
       - name: Build
         run: npm run build
 
